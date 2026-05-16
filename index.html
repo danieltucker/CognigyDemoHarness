@@ -1,0 +1,1598 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cognigy Demo Harness</title>
+
+  <!--
+    Import map: pins every CodeMirror / Lezer package to a single
+    canonical URL so all transitive imports resolve to the same module
+    instance. Without this, esm.sh ships separate copies of
+    @codemirror/state inside each lang/theme bundle, which breaks
+    instanceof checks ("Unrecognized extension value...").
+    The ?external= query tells esm.sh NOT to inline these deps in the
+    bundle — they're resolved via this import map instead.
+  -->
+  <script type="importmap">
+  {
+    "imports": {
+      "@codemirror/state":           "https://esm.sh/@codemirror/state@6.4.1",
+      "@codemirror/view":            "https://esm.sh/@codemirror/view@6.26.3?external=@codemirror/state",
+      "@codemirror/language":        "https://esm.sh/@codemirror/language@6.10.2?external=@codemirror/state,@codemirror/view,@lezer/common,@lezer/highlight,@lezer/lr",
+      "@codemirror/commands":        "https://esm.sh/@codemirror/commands@6.5.0?external=@codemirror/state,@codemirror/view,@codemirror/language",
+      "@codemirror/search":          "https://esm.sh/@codemirror/search@6.5.6?external=@codemirror/state,@codemirror/view",
+      "@codemirror/autocomplete":    "https://esm.sh/@codemirror/autocomplete@6.16.0?external=@codemirror/state,@codemirror/view,@codemirror/language",
+      "@codemirror/lint":            "https://esm.sh/@codemirror/lint@6.7.1?external=@codemirror/state,@codemirror/view",
+      "@lezer/common":               "https://esm.sh/@lezer/common@1.2.1",
+      "@lezer/highlight":            "https://esm.sh/@lezer/highlight@1.2.0?external=@lezer/common",
+      "@lezer/lr":                   "https://esm.sh/@lezer/lr@1.4.1?external=@lezer/common",
+      "@lezer/javascript":           "https://esm.sh/@lezer/javascript@1.4.16?external=@lezer/common,@lezer/lr,@lezer/highlight",
+      "@lezer/css":                  "https://esm.sh/@lezer/css@1.1.8?external=@lezer/common,@lezer/lr,@lezer/highlight",
+      "codemirror":                  "https://esm.sh/codemirror@6.0.1?external=@codemirror/state,@codemirror/view,@codemirror/language,@codemirror/commands,@codemirror/search,@codemirror/autocomplete,@codemirror/lint",
+      "@codemirror/lang-javascript": "https://esm.sh/@codemirror/lang-javascript@6.2.2?external=@codemirror/state,@codemirror/view,@codemirror/language,@codemirror/autocomplete,@codemirror/lint,@lezer/common,@lezer/javascript,@lezer/highlight",
+      "@codemirror/lang-css":        "https://esm.sh/@codemirror/lang-css@6.3.1?external=@codemirror/state,@codemirror/view,@codemirror/language,@codemirror/autocomplete,@lezer/common,@lezer/css,@lezer/highlight",
+      "@codemirror/theme-one-dark":  "https://esm.sh/@codemirror/theme-one-dark@6.1.2?external=@codemirror/state,@codemirror/view,@codemirror/language,@lezer/highlight"
+    }
+  }
+  </script>
+
+  <style>
+    /* === Theme tokens ============================================ */
+    :root,
+    [data-theme="dark"] {
+      --bg:               #0b0b0e;
+      --bg-1:             #131318;
+      --bg-2:             #1a1a20;
+      --bg-3:             #23232a;
+      --bg-canvas:        #0b0b0e;
+      --border:           #1f1f26;
+      --border-strong:    #2c2c35;
+      --text:             #f0f0f2;
+      --text-muted:       #8e8e96;
+      --text-dim:         #4a4a52;
+      --accent:           #7c5cff;
+      --accent-hover:     #8e75ff;
+      --accent-soft:      rgba(124, 92, 255, 0.14);
+      --accent-text:      #ffffff;
+      --danger:           #ef4444;
+      --danger-soft:      rgba(239, 68, 68, 0.14);
+      --success:          #10b981;
+      --success-soft:     rgba(16, 185, 129, 0.16);
+      --warning:          #f5a623;
+      --warning-soft:     rgba(245, 166, 35, 0.16);
+      --shadow-md:        0 4px 14px rgba(0, 0, 0, 0.45);
+      --shadow-lg:        0 16px 48px rgba(0, 0, 0, 0.6);
+      --focus-ring:       0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+      --transition:       120ms ease;
+      --radius-sm:        4px;
+      --radius:           7px;
+      --radius-lg:        12px;
+      --radius-pill:      999px;
+    }
+    [data-theme="light"] {
+      --bg:               #f6f6f8;
+      --bg-1:             #ffffff;
+      --bg-2:             #f1f1f4;
+      --bg-3:             #e4e4e9;
+      --bg-canvas:        #f6f6f8;
+      --border:           #e2e2e7;
+      --border-strong:    #cfcfd6;
+      --text:             #18181b;
+      --text-muted:       #64646e;
+      --text-dim:         #a1a1ac;
+      --accent:           #6d4dff;
+      --accent-hover:     #5d3eff;
+      --accent-soft:      rgba(109, 77, 255, 0.12);
+      --accent-text:      #ffffff;
+      --danger:           #dc2626;
+      --danger-soft:      rgba(220, 38, 38, 0.12);
+      --success:          #059669;
+      --success-soft:     rgba(5, 150, 105, 0.14);
+      --warning:          #b45309;
+      --warning-soft:     rgba(180, 83, 9, 0.14);
+      --shadow-md:        0 4px 14px rgba(0, 0, 0, 0.08);
+      --shadow-lg:        0 16px 48px rgba(0, 0, 0, 0.16);
+    }
+
+    /* === Reset / base =========================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    button { font: inherit; color: inherit; }
+    code, kbd {
+      font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.92em;
+    }
+    code {
+      background: var(--bg-2);
+      padding: 1px 5px;
+      border-radius: var(--radius-sm);
+    }
+    .visually-hidden {
+      position: absolute; width: 1px; height: 1px;
+      padding: 0; margin: -1px; overflow: hidden;
+      clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    /* === Buttons ================================================ */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      height: 32px; padding: 0 12px;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition);
+    }
+    .btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+    .btn:disabled { opacity: 0.36; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent); color: var(--accent-text); border-color: var(--accent);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover); border-color: var(--accent-hover);
+    }
+    .btn-secondary {
+      background: var(--bg-2); border-color: var(--border); color: var(--text);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-3); border-color: var(--border-strong);
+    }
+    .btn-ghost {
+      background: transparent; border-color: transparent; color: var(--text-muted);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-2); color: var(--text);
+    }
+    .btn-ghost[aria-pressed="true"] {
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .btn-danger {
+      background: var(--danger); color: #fff; border-color: var(--danger);
+    }
+    .btn-danger:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-danger-outline {
+      border-color: var(--border); color: var(--text-muted);
+    }
+    .btn-danger-outline:hover:not(:disabled) {
+      background: var(--danger-soft); border-color: var(--danger); color: var(--danger);
+    }
+    .btn-sm {
+      height: 26px; padding: 0 10px; font-size: 12px; gap: 6px;
+    }
+    .btn-icon {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px;
+      border-radius: var(--radius);
+      background: transparent; border: 1px solid transparent;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: var(--transition);
+      font-size: 14px;
+    }
+    .btn-icon:hover {
+      background: var(--bg-2); color: var(--text); border-color: var(--border);
+    }
+    .btn-icon:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+    /* === Keyboard hint sub-pill (inside buttons) =============== */
+    .kbd-hint {
+      display: inline-flex; align-items: center;
+      height: 20px; padding: 0 6px;
+      border-radius: var(--radius-sm);
+      font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.02em;
+      font-weight: 500;
+    }
+    .btn-primary .kbd-hint {
+      background: rgba(255, 255, 255, 0.18);
+      color: rgba(255, 255, 255, 0.95);
+    }
+    .btn-secondary .kbd-hint,
+    .btn-ghost .kbd-hint {
+      background: var(--bg-3);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    /* === Pill (toggle / status) ================================= */
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      height: 30px; padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      transition: var(--transition);
+    }
+    .pill:hover { border-color: var(--border-strong); background: var(--bg-3); }
+    .pill:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+    .pill[aria-pressed="true"] {
+      background: var(--accent-soft); border-color: var(--accent);
+      color: var(--accent);
+    }
+    .pill-icon {
+      display: inline-flex; width: 14px; height: 14px;
+      align-items: center; justify-content: center;
+      font-size: 13px; line-height: 1;
+    }
+
+    /* === Picker (config dropdown) =============================== */
+    .picker { position: relative; display: inline-flex; align-items: center; min-width: 220px; }
+    .picker select {
+      appearance: none;
+      width: 100%; height: 32px;
+      padding: 0 32px 0 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .picker select:hover { border-color: var(--border-strong); }
+    .picker select:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+    .picker::after {
+      content: "▾"; position: absolute; right: 10px; top: 50%;
+      transform: translateY(-50%); pointer-events: none;
+      color: var(--text-muted); font-size: 10px;
+    }
+
+    /* === Header ================================================= */
+    .app-header {
+      display: flex; align-items: center; gap: 10px;
+      height: 52px; padding: 0 16px;
+      background: var(--bg-1);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .brand-group {
+      display: flex; align-items: center; gap: 12px;
+      padding-right: 6px;
+      margin-right: 4px;
+      border-right: 1px solid var(--border);
+      height: 32px;
+    }
+    .logo {
+      display: flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, #8e75ff 0%, #5d3eff 100%);
+      color: #ffffff;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 12.5px;
+      letter-spacing: -0.04em;
+      box-shadow: 0 4px 14px rgba(124, 92, 255, 0.42),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .brand-title {
+      font-weight: 600;
+      font-size: 13.5px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      color: var(--text);
+    }
+    .header-group { display: flex; align-items: center; gap: 6px; }
+    .header-spacer { flex: 1; }
+
+    /* === Main layout =========================================== */
+    .app-main { flex: 1; display: flex; min-height: 0; }
+
+    /* === Dock ================================================== */
+    .dock {
+      width: var(--dock-width, 380px);
+      flex-shrink: 0;
+      display: flex; flex-direction: column;
+      background: var(--bg-1);
+      border-right: 1px solid var(--border);
+      min-width: 280px;
+      max-width: calc(100vw - 240px);
+      overflow: hidden;
+    }
+    .dock[data-hidden="true"] { display: none; }
+    .section { display: flex; flex-direction: column; min-height: 60px; overflow: hidden; }
+    #section-js  { flex: var(--js-flex, 1.5) 1 0; }
+    #section-css { flex: var(--css-flex, 1) 1 0; }
+
+    .section-header {
+      display: flex; align-items: center; gap: 8px;
+      height: 36px; padding: 0 14px;
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-1);
+    }
+    .status-dot {
+      flex-shrink: 0;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      transition: background var(--transition), box-shadow var(--transition);
+    }
+    .section[data-dirty="true"] .status-dot {
+      background: var(--warning);
+      box-shadow: 0 0 0 3px var(--warning-soft);
+    }
+    .section[data-disabled="true"] .status-dot {
+      background: var(--text-dim); box-shadow: none;
+    }
+    .section-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      flex: 1;
+    }
+    .section[data-dirty="true"] .section-title {
+      color: var(--text);
+    }
+    .editor-wrap { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+    .editor { flex: 1; min-height: 0; overflow: hidden; }
+    .editor .cm-editor { height: 100%; }
+    .section[data-disabled="true"] .editor,
+    .section[data-disabled="true"] .section-footer { opacity: 0.45; pointer-events: none; }
+
+    .section-footer {
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-1);
+      flex-shrink: 0;
+    }
+    .footer-spacer { flex: 1; }
+
+    /* === Dock dividers (vertical between sections, horizontal handle on right) === */
+    .dock-divider {
+      height: 8px;
+      background: transparent;
+      cursor: row-resize;
+      flex-shrink: 0;
+      margin: -4px 0;
+      position: relative;
+      z-index: 5;
+    }
+    .dock-divider::before {
+      content: "";
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 32px; height: 2px;
+      background: var(--border-strong);
+      border-radius: 2px;
+      opacity: 0.4;
+      transition: var(--transition);
+    }
+    .dock-divider:hover::before,
+    .dock-divider:focus-visible::before,
+    .dock-divider.is-dragging::before {
+      background: var(--accent); opacity: 1; width: 48px; height: 2px;
+    }
+    .dock-divider:focus-visible { outline: none; }
+
+    .dock-handle {
+      width: 8px;
+      background: transparent;
+      cursor: col-resize;
+      flex-shrink: 0;
+      margin: 0 -4px;
+      z-index: 5;
+      position: relative;
+    }
+    .dock-handle::before {
+      content: "";
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 2px; height: 36px;
+      background: var(--border-strong);
+      border-radius: 2px;
+      opacity: 0.4;
+      transition: var(--transition);
+    }
+    .dock-handle:hover::before,
+    .dock-handle:focus-visible::before,
+    .dock-handle.is-dragging::before {
+      background: var(--accent); opacity: 1; height: 56px;
+    }
+    .dock-handle:focus-visible { outline: none; }
+    .dock[data-hidden="true"] + .dock-handle { display: none; }
+
+    /* === Canvas (theme-aware) ================================== */
+    .canvas {
+      flex: 1; position: relative;
+      background: var(--bg-canvas);
+      min-width: 0; overflow: hidden;
+    }
+    #webchat-frame {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      border: 0; display: block;
+      background: var(--bg-canvas);
+    }
+    #webchat-frame[hidden] { display: none; }
+    .empty-state {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .empty-state[hidden] { display: none; }
+    .empty-card {
+      max-width: 440px; padding: 36px 32px;
+      background: var(--bg-1);
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+    .empty-card h2 { margin: 0 0 8px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+    .empty-card p { margin: 0 0 20px; color: var(--text-muted); font-size: 13px; }
+
+    /* === Modal ================================================= */
+    .modal {
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--bg-1);
+      color: var(--text);
+      box-shadow: var(--shadow-lg);
+      max-width: 560px; width: 90vw;
+    }
+    .modal::backdrop {
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(4px);
+    }
+    .modal-body { padding: 20px 24px 22px; display: flex; flex-direction: column; gap: 16px; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -4px -4px 0 0; }
+    .modal-header h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field-label {
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .field-hint { font-size: 12px; color: var(--text-muted); }
+    .field input[type="text"], .field textarea {
+      font: inherit; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 8px 10px; resize: vertical;
+      transition: var(--transition);
+    }
+    .field textarea {
+      font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 12.5px; min-height: 140px;
+    }
+    .field input[type="text"]:focus-visible, .field textarea:focus-visible {
+      outline: none; border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .form-error {
+      margin: 0; padding: 8px 12px; border-radius: var(--radius);
+      background: var(--danger-soft); color: var(--danger); font-size: 13px;
+      border: 1px solid var(--danger);
+    }
+    .form-error[hidden] { display: none; }
+
+    /* === Info modal specifics =================================== */
+    .info-version {
+      margin: 0; font-size: 13px; color: var(--text-muted);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .info-subhead {
+      margin: 12px 0 4px;
+      font-size: 10.5px; font-weight: 700;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .kbd-table { width: 100%; border-collapse: collapse; }
+    .kbd-table tr:not(:last-child) td { border-bottom: 1px solid var(--border); }
+    .kbd-table td { padding: 8px 0; font-size: 13px; }
+    .kbd-table td:first-child { width: 40%; white-space: nowrap; color: var(--text); }
+    .kbd-table td:last-child { color: var(--text-muted); }
+    kbd {
+      display: inline-block;
+      min-width: 22px;
+      padding: 2px 6px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-bottom-width: 2px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text);
+      text-align: center;
+      line-height: 1.2;
+    }
+    kbd + kbd { margin-left: 2px; }
+    .info-meta { color: var(--text-muted); font-size: 12px; margin: 0; }
+    .info-meta a { color: var(--accent); text-decoration: none; }
+    .info-meta a:hover { text-decoration: underline; }
+
+    /* === Toasts ================================================ */
+    .toast-container {
+      position: fixed;
+      bottom: 16px; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; gap: 8px;
+      z-index: 1000;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      background: var(--bg-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      font-size: 13px;
+      max-width: 480px;
+      display: flex; gap: 10px;
+      align-items: flex-start;
+      animation: toast-in 160ms ease-out;
+    }
+    .toast--error { border-color: var(--danger); }
+    .toast--error::before { content: "⚠"; color: var(--danger); font-weight: 700; }
+    .toast--info::before { content: "ℹ"; color: var(--accent); }
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* === CodeMirror tweaks ===================================== */
+    .cm-editor {
+      font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      background: var(--bg-1);
+    }
+    .cm-editor.cm-focused { outline: none; }
+    [data-theme="light"] .cm-editor { background: var(--bg-1); }
+    .cm-gutters { background: var(--bg-1) !important; border-right: 1px solid var(--border) !important; }
+    [data-theme="light"] .cm-gutters { background: var(--bg-1) !important; }
+
+    /* === Responsive ============================================ */
+    @media (max-width: 720px) {
+      .brand-title { display: none; }
+      .picker { min-width: 140px; }
+      .dock {
+        position: absolute; inset: 0 auto 0 0;
+        width: 85vw; max-width: 360px;
+        z-index: 10; box-shadow: var(--shadow-lg);
+      }
+      .dock-handle { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand-group">
+      <div class="logo" aria-hidden="true">CG</div>
+      <div class="brand-title">Cognigy Demo Harness</div>
+    </div>
+
+    <label class="picker">
+      <span class="visually-hidden">Active config</span>
+      <select id="config-picker" aria-label="Select a saved endpoint config">
+        <option value="">— No config selected —</option>
+      </select>
+    </label>
+
+    <div class="header-group">
+      <button id="btn-new" class="btn btn-secondary" type="button">
+        <span aria-hidden="true">+</span>
+        <span>New</span>
+      </button>
+      <button id="btn-save" class="btn btn-primary" type="button" disabled aria-label="Save current config">
+        <span>Save</span>
+        <span class="kbd-hint" aria-hidden="true">⌘S</span>
+      </button>
+      <button id="btn-delete" class="btn btn-danger-outline" type="button" disabled aria-label="Delete current config">
+        Delete
+      </button>
+    </div>
+
+    <div class="header-spacer"></div>
+
+    <div class="header-group">
+      <button id="toggle-dock" class="pill" type="button" aria-pressed="true" aria-label="Toggle code panels">
+        <span class="pill-icon" aria-hidden="true">⌘</span>
+        <span>Code</span>
+      </button>
+      <button id="toggle-theme" class="pill" type="button" aria-label="Toggle theme">
+        <span class="pill-icon" id="theme-icon" aria-hidden="true">☾</span>
+        <span id="theme-label">Night</span>
+      </button>
+      <button id="btn-info" class="btn-icon" type="button" aria-label="About and keyboard shortcuts">
+        <span aria-hidden="true">?</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <aside id="dock" class="dock" aria-label="Editor panels">
+      <section id="section-js" class="section" data-section="js" data-dirty="false">
+        <header class="section-header">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="section-title">JavaScript</span>
+        </header>
+        <div class="editor-wrap">
+          <div id="editor-js" class="editor" aria-label="JavaScript editor"></div>
+          <footer class="section-footer">
+            <button class="btn btn-ghost btn-sm" type="button" data-action="wrap" data-target="js" aria-pressed="false" title="Toggle line wrap">
+              Wrap
+            </button>
+            <div class="footer-spacer"></div>
+            <button class="btn btn-secondary btn-sm" type="button" data-action="apply" data-target="js">
+              <span>Apply</span>
+              <span class="kbd-hint" aria-hidden="true">⌘↵</span>
+            </button>
+            <button class="btn btn-primary btn-sm" type="button" data-action="save" data-target="js">Save</button>
+          </footer>
+        </div>
+      </section>
+
+      <div class="dock-divider" role="separator" aria-orientation="horizontal" aria-label="Resize sections" tabindex="0"></div>
+
+      <section id="section-css" class="section" data-section="css" data-dirty="false">
+        <header class="section-header">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="section-title">CSS</span>
+        </header>
+        <div class="editor-wrap">
+          <div id="editor-css" class="editor" aria-label="CSS editor"></div>
+          <footer class="section-footer">
+            <button class="btn btn-ghost btn-sm" type="button" data-action="wrap" data-target="css" aria-pressed="false" title="Toggle line wrap">
+              Wrap
+            </button>
+            <div class="footer-spacer"></div>
+            <button class="btn btn-secondary btn-sm" type="button" data-action="apply" data-target="css">
+              <span>Apply</span>
+              <span class="kbd-hint" aria-hidden="true">⌘↵</span>
+            </button>
+            <button class="btn btn-primary btn-sm" type="button" data-action="save" data-target="css">Save</button>
+          </footer>
+        </div>
+      </section>
+    </aside>
+
+    <div id="dock-handle" class="dock-handle" role="separator" aria-orientation="vertical" aria-label="Resize editor dock" tabindex="0"></div>
+
+    <section class="canvas" aria-label="Webchat preview">
+      <div id="empty-state" class="empty-state" hidden>
+        <div class="empty-card">
+          <h2>No endpoint configs saved yet</h2>
+          <p>Add your first Cognigy endpoint to start demoing.</p>
+          <button id="empty-new" class="btn btn-primary" type="button">
+            <span aria-hidden="true">+</span>
+            <span>New Config</span>
+          </button>
+        </div>
+      </div>
+      <div id="no-selection" class="empty-state" hidden>
+        <div class="empty-card">
+          <h2>Select a config</h2>
+          <p>Pick a saved endpoint from the dropdown above, or add a new one.</p>
+        </div>
+      </div>
+      <iframe
+        id="webchat-frame"
+        title="Cognigy webchat preview"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+        hidden></iframe>
+    </section>
+  </main>
+
+  <dialog id="new-config-modal" class="modal" aria-labelledby="new-config-title">
+    <form method="dialog" id="new-config-form" class="modal-body">
+      <header class="modal-header">
+        <h2 id="new-config-title">New Endpoint Config</h2>
+        <button class="btn-icon" type="button" data-close="new-config-modal" aria-label="Close">✕</button>
+      </header>
+
+      <label class="field">
+        <span class="field-label">Title</span>
+        <input id="new-config-title-input" type="text" required maxlength="80" placeholder="e.g. Bank of Westlake Demo">
+      </label>
+
+      <label class="field">
+        <span class="field-label">Embed snippet</span>
+        <span class="field-hint">Paste the full snippet from Cognigy — both <code>&lt;script&gt;</code> tags.</span>
+        <textarea id="new-config-snippet-input" required rows="9" placeholder='<script src="https://github.com/Cognigy/Webchat/releases/latest/download/webchat.js"></script>
+<script>
+  initWebchat("https://endpoint-app-us.cognigy.ai/...");
+</script>'></textarea>
+      </label>
+
+      <p id="new-config-error" class="form-error" hidden></p>
+
+      <footer class="modal-footer">
+        <button class="btn btn-secondary" type="button" data-close="new-config-modal">Cancel</button>
+        <button class="btn btn-primary" type="submit">Save Config</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-modal" class="modal" aria-labelledby="confirm-title">
+    <div class="modal-body">
+      <header class="modal-header">
+        <h2 id="confirm-title">Confirm</h2>
+      </header>
+      <p id="confirm-message">Are you sure?</p>
+      <footer class="modal-footer">
+        <button class="btn btn-secondary" type="button" data-confirm="cancel">Cancel</button>
+        <button class="btn btn-danger" type="button" data-confirm="ok">Confirm</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog id="info-modal" class="modal" aria-labelledby="info-modal-title">
+    <div class="modal-body">
+      <header class="modal-header">
+        <h2 id="info-modal-title">Cognigy Demo Harness</h2>
+        <button class="btn-icon" type="button" data-close="info-modal" aria-label="Close">✕</button>
+      </header>
+
+      <p class="info-version">Version <kbd>v0.1.0</kbd></p>
+      <p class="info-meta">A single-page harness for demoing Cognigy webchat with saved endpoint configs and per-config JS/CSS overrides.</p>
+
+      <h3 class="info-subhead">Keyboard shortcuts</h3>
+      <table class="kbd-table">
+        <tbody>
+          <tr><td><kbd>⌘</kbd><kbd>S</kbd></td><td>Save active config</td></tr>
+          <tr><td><kbd>⌘</kbd><kbd>B</kbd></td><td>Show / hide code panels</td></tr>
+          <tr><td><kbd>⌘</kbd><kbd>↵</kbd></td><td>Apply current editor (when focused)</td></tr>
+          <tr><td><kbd>⌘</kbd><kbd>/</kbd></td><td>Open this dialog</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Close dialog</td></tr>
+        </tbody>
+      </table>
+
+      <footer class="modal-footer">
+        <button class="btn btn-primary" type="button" data-close="info-modal">Got it</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+  <script type="module">
+// =============================================================
+// Cognigy Demo Harness — single-file build.
+// All app code lives inline so the page runs from file://.
+// Chrome blocks external module fetches from file:// (CORS),
+// but HTTPS imports via the import map above work fine.
+// =============================================================
+
+import { basicSetup } from "codemirror";
+import { EditorView, keymap } from "@codemirror/view";
+import { Compartment } from "@codemirror/state";
+import { javascript } from "@codemirror/lang-javascript";
+import { css } from "@codemirror/lang-css";
+import { oneDark } from "@codemirror/theme-one-dark";
+
+const APP_VERSION = "v0.1.0";
+
+/* ============================================================
+ * Storage keys + defaults
+ * ============================================================ */
+const CONFIGS_KEY = "cognigy-demo-configs";
+const UI_KEY      = "cognigy-demo-ui";
+const ACTIVE_KEY  = "cognigy-demo-active";
+
+const defaultUI = {
+  theme: "dark",
+  dockWidth: 380,
+  jsFlex: 1.5,
+  cssFlex: 1,
+  dockVisible: true,
+  jsWrap: false,
+  cssWrap: false,
+};
+
+/* ============================================================
+ * State
+ * ============================================================ */
+const state = {
+  configs: loadConfigs(),
+  activeId: loadActiveId(),
+  ui: { ...defaultUI, ...loadUI() },
+  editors: { js: null, css: null },
+  themeCompartments: { js: new Compartment(), css: new Compartment() },
+  wrapCompartments:  { js: new Compartment(), css: new Compartment() },
+};
+
+/* ============================================================
+ * Storage helpers
+ * ============================================================ */
+function loadConfigs() {
+  try {
+    const raw = localStorage.getItem(CONFIGS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch { return []; }
+}
+function saveConfigs() {
+  localStorage.setItem(CONFIGS_KEY, JSON.stringify(state.configs));
+}
+function loadUI() {
+  try { return JSON.parse(localStorage.getItem(UI_KEY) || "{}"); }
+  catch { return {}; }
+}
+function saveUI() {
+  localStorage.setItem(UI_KEY, JSON.stringify(state.ui));
+}
+function loadActiveId() {
+  return localStorage.getItem(ACTIVE_KEY) || null;
+}
+function saveActiveId(id) {
+  if (id) localStorage.setItem(ACTIVE_KEY, id);
+  else localStorage.removeItem(ACTIVE_KEY);
+}
+
+/* ============================================================
+ * Utilities
+ * ============================================================ */
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+function getActiveConfig() {
+  return state.configs.find(c => c.id === state.activeId) || null;
+}
+function parseEndpointUrl(snippet) {
+  if (!snippet) return null;
+  const m = snippet.match(/initWebchat\s*\(\s*["']([^"']+)["']/);
+  if (!m) return null;
+  const url = m[1].trim();
+  if (!/^https?:\/\//i.test(url)) return null;
+  return url;
+}
+function isCognigyShapedUrl(url) {
+  return /^https:\/\/endpoint-[^/]+\.cognigy\.ai\/[a-f0-9]{32,}$/i.test(url);
+}
+function showToast(message, variant = "info", timeout = 4000) {
+  const container = document.getElementById("toast-container");
+  const el = document.createElement("div");
+  el.className = `toast toast--${variant}`;
+  el.textContent = message;
+  container.appendChild(el);
+  if (timeout > 0) {
+    setTimeout(() => {
+      el.style.opacity = "0";
+      el.style.transition = "opacity 200ms";
+      setTimeout(() => el.remove(), 220);
+    }, timeout);
+  }
+}
+
+/* ============================================================
+ * Iframe management
+ *
+ * Note the <\/script> escapes in this template: the template
+ * literal lives inside an inline script in this very document,
+ * so a raw closing-script substring would prematurely terminate
+ * the outer script. The backslash is a no-op in a JS string but
+ * breaks the HTML parser's pattern match. (Comments included.)
+ * ============================================================ */
+const IFRAME_TEMPLATE = `<!doctype html>
+<html data-theme="dark"><head>
+<meta charset="utf-8">
+<title>Cognigy Webchat Preview</title>
+<style id="theme-tokens">
+  :root, :root[data-theme="dark"] { --canvas-bg: #0b0b0e; --canvas-fg: #e8e8ea; }
+  :root[data-theme="light"]       { --canvas-bg: #f6f6f8; --canvas-fg: #18181b; }
+</style>
+<style id="config-css"></style>
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--canvas-bg);
+    color: var(--canvas-fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    transition: background 160ms ease, color 160ms ease;
+  }
+</style>
+</head><body>
+<script src="https://github.com/Cognigy/Webchat/releases/latest/download/webchat.js"><\/script>
+<script>
+(function () {
+  function post(m) { try { parent.postMessage(m, "*"); } catch (e) {} }
+  function applyCss(code) {
+    var el = document.getElementById("config-css");
+    if (el) el.textContent = code || "";
+  }
+  function applyTheme(t) {
+    if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+  }
+  function runJs(code) {
+    if (!code) return;
+    try { (new Function(code))(); }
+    catch (err) { post({ type: "js-error", message: String(err && err.message || err) }); }
+  }
+  function initChat(url) {
+    if (typeof initWebchat !== "function") {
+      post({ type: "webchat-error", message: "Webchat script failed to load (check network / blockers)" });
+      return;
+    }
+    try { initWebchat(url); }
+    catch (err) { post({ type: "webchat-error", message: String(err && err.message || err) }); }
+  }
+  window.addEventListener("message", function (e) {
+    var d = e.data || {};
+    if (d.type === "init") {
+      if (d.theme) applyTheme(d.theme);
+      applyCss(d.css);
+      initChat(d.url);
+      runJs(d.js);
+    } else if (d.type === "apply-css")   { applyCss(d.css); }
+    else if   (d.type === "apply-theme") { applyTheme(d.theme); }
+  });
+  window.addEventListener("error", function (e) {
+    post({ type: "js-error", message: String(e.message || e) });
+  });
+  post({ type: "iframe-ready" });
+})();
+<\/script>
+</body></html>`;
+
+let pendingInit = null;
+let iframeReady = false;
+
+function setIframeSrc() {
+  const frame = document.getElementById("webchat-frame");
+  iframeReady = false;
+  frame.srcdoc = IFRAME_TEMPLATE;
+}
+function loadConfigIntoIframe(config) {
+  const frame = document.getElementById("webchat-frame");
+  frame.hidden = false;
+  pendingInit = {
+    type: "init",
+    url: config.endpointUrl,
+    css: config.customCss || "",
+    js:  config.customJs  || "",
+    theme: effectiveTheme(),
+  };
+  setIframeSrc();
+}
+function reloadWithCurrentEditorValues() {
+  const cfg = getActiveConfig();
+  if (!cfg) return;
+  pendingInit = {
+    type: "init",
+    url: cfg.endpointUrl,
+    css: state.editors.css.state.doc.toString(),
+    js:  state.editors.js.state.doc.toString(),
+    theme: effectiveTheme(),
+  };
+  setIframeSrc();
+}
+function liveApplyCss() {
+  const frame = document.getElementById("webchat-frame");
+  const win = frame.contentWindow;
+  if (!win || !iframeReady) return;
+  win.postMessage({ type: "apply-css", css: state.editors.css.state.doc.toString() }, "*");
+}
+function pushThemeToIframe() {
+  const frame = document.getElementById("webchat-frame");
+  if (!frame || frame.hidden) return;
+  const win = frame.contentWindow;
+  if (!win || !iframeReady) return;
+  win.postMessage({ type: "apply-theme", theme: effectiveTheme() }, "*");
+}
+
+window.addEventListener("message", (e) => {
+  const frame = document.getElementById("webchat-frame");
+  if (!frame || e.source !== frame.contentWindow) return;
+  const d = e.data || {};
+  if (d.type === "iframe-ready") {
+    iframeReady = true;
+    if (pendingInit) {
+      frame.contentWindow.postMessage(pendingInit, "*");
+      pendingInit = null;
+    }
+  } else if (d.type === "js-error") {
+    showToast(`JS error: ${d.message}`, "error", 6000);
+  } else if (d.type === "webchat-error") {
+    showToast(`Webchat: ${d.message}`, "error", 6000);
+  }
+});
+
+/* ============================================================
+ * Editors (CodeMirror 6)
+ * ============================================================ */
+function makeEditor({ parent, lang, doc, onChange, target }) {
+  const themeCompartment = state.themeCompartments[target];
+  const wrapCompartment  = state.wrapCompartments[target];
+  return new EditorView({
+    parent,
+    doc,
+    extensions: [
+      basicSetup,
+      lang,
+      themeCompartment.of(effectiveTheme() === "dark" ? oneDark : []),
+      wrapCompartment.of(state.ui[target + "Wrap"] ? EditorView.lineWrapping : []),
+      keymap.of([{
+        key: "Mod-Enter",
+        run: () => { applyTarget(target); return true; },
+      }]),
+      EditorView.updateListener.of((v) => {
+        if (v.docChanged) onChange(v.state.doc.toString());
+      }),
+      EditorView.theme({
+        "&": { height: "100%" },
+        ".cm-scroller": { fontFamily: "inherit" },
+      }),
+    ],
+  });
+}
+function initEditors() {
+  state.editors.js = makeEditor({
+    parent: document.getElementById("editor-js"),
+    lang: javascript(),
+    doc: "",
+    onChange: () => onEditorChange("js"),
+    target: "js",
+  });
+  state.editors.css = makeEditor({
+    parent: document.getElementById("editor-css"),
+    lang: css(),
+    doc: "",
+    onChange: () => onEditorChange("css"),
+    target: "css",
+  });
+  // Reflect persisted wrap state on the toggle buttons
+  for (const target of ["js", "css"]) {
+    const btn = document.querySelector(`[data-action="wrap"][data-target="${target}"]`);
+    if (btn) btn.setAttribute("aria-pressed", String(!!state.ui[target + "Wrap"]));
+  }
+}
+function setEditorValue(target, value) {
+  const view = state.editors[target];
+  if (!view) return;
+  view.dispatch({
+    changes: { from: 0, to: view.state.doc.length, insert: value || "" },
+  });
+  setDirty(target, false);
+}
+function applyEditorTheme() {
+  const wantDark = effectiveTheme() === "dark";
+  for (const target of ["js", "css"]) {
+    const view = state.editors[target];
+    if (!view) continue;
+    view.dispatch({
+      effects: state.themeCompartments[target].reconfigure(wantDark ? oneDark : []),
+    });
+  }
+}
+function toggleWrap(target) {
+  const key = target + "Wrap";
+  state.ui[key] = !state.ui[key];
+  saveUI();
+  state.editors[target].dispatch({
+    effects: state.wrapCompartments[target].reconfigure(
+      state.ui[key] ? EditorView.lineWrapping : []
+    ),
+  });
+  const btn = document.querySelector(`[data-action="wrap"][data-target="${target}"]`);
+  if (btn) btn.setAttribute("aria-pressed", String(state.ui[key]));
+}
+
+/* ============================================================
+ * Dirty tracking
+ * ============================================================ */
+function onEditorChange(target) {
+  const cfg = getActiveConfig();
+  if (!cfg) return;
+  const value = state.editors[target].state.doc.toString();
+  const savedValue = (target === "js" ? cfg.customJs : cfg.customCss) || "";
+  setDirty(target, value !== savedValue);
+}
+function setDirty(target, dirty) {
+  const section = document.getElementById(target === "js" ? "section-js" : "section-css");
+  section.dataset.dirty = dirty ? "true" : "false";
+  refreshHeaderButtons();
+}
+function isAnyDirty() {
+  return ["js", "css"].some(t => {
+    const section = document.getElementById(t === "js" ? "section-js" : "section-css");
+    return section.dataset.dirty === "true";
+  });
+}
+
+/* ============================================================
+ * Header button enablement
+ * ============================================================ */
+function refreshHeaderButtons() {
+  const hasActive = !!getActiveConfig();
+  document.getElementById("btn-save").disabled   = !hasActive || !isAnyDirty();
+  document.getElementById("btn-delete").disabled = !hasActive;
+}
+
+/* ============================================================
+ * Config picker
+ * ============================================================ */
+function renderPicker() {
+  const select = document.getElementById("config-picker");
+  const previous = select.value;
+  select.innerHTML = "";
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = state.configs.length === 0
+    ? "— No configs yet —"
+    : "— Select a config —";
+  select.appendChild(placeholder);
+
+  for (const cfg of state.configs) {
+    const opt = document.createElement("option");
+    opt.value = cfg.id;
+    opt.textContent = cfg.title;
+    select.appendChild(opt);
+  }
+  if (state.activeId && state.configs.some(c => c.id === state.activeId)) {
+    select.value = state.activeId;
+  } else {
+    select.value = previous && state.configs.some(c => c.id === previous) ? previous : "";
+  }
+}
+
+/* ============================================================
+ * Canvas state
+ * ============================================================ */
+function renderCanvas() {
+  const frame      = document.getElementById("webchat-frame");
+  const emptyState = document.getElementById("empty-state");
+  const noSelect   = document.getElementById("no-selection");
+
+  if (state.configs.length === 0) {
+    emptyState.hidden = false; noSelect.hidden = true; frame.hidden = true;
+    return;
+  }
+  if (!state.activeId) {
+    emptyState.hidden = true; noSelect.hidden = false; frame.hidden = true;
+    return;
+  }
+  emptyState.hidden = true; noSelect.hidden = true; frame.hidden = false;
+}
+function renderSectionDisabled() {
+  const disabled = !getActiveConfig();
+  for (const id of ["section-js", "section-css"]) {
+    document.getElementById(id).dataset.disabled = disabled ? "true" : "false";
+  }
+}
+
+/* ============================================================
+ * Switching configs
+ * ============================================================ */
+async function selectConfig(id) {
+  if (id === state.activeId) return;
+
+  if (state.activeId && isAnyDirty()) {
+    const cur = getActiveConfig();
+    const ok = await confirmDialog({
+      title: "Unsaved changes",
+      message: `Discard unsaved JS/CSS changes to “${cur ? cur.title : "current config"}”?`,
+      okLabel: "Discard",
+    });
+    if (!ok) {
+      document.getElementById("config-picker").value = state.activeId || "";
+      return;
+    }
+  }
+
+  state.activeId = id || null;
+  saveActiveId(state.activeId);
+
+  const cfg = getActiveConfig();
+  if (cfg) {
+    setEditorValue("js",  cfg.customJs);
+    setEditorValue("css", cfg.customCss);
+    loadConfigIntoIframe(cfg);
+  } else {
+    setEditorValue("js", "");
+    setEditorValue("css", "");
+  }
+
+  renderCanvas();
+  renderSectionDisabled();
+  refreshHeaderButtons();
+}
+
+/* ============================================================
+ * Save / Delete / Apply
+ * ============================================================ */
+function saveActiveConfig() {
+  const cfg = getActiveConfig();
+  if (!cfg) return;
+  cfg.customJs  = state.editors.js.state.doc.toString();
+  cfg.customCss = state.editors.css.state.doc.toString();
+  cfg.updatedAt = new Date().toISOString();
+  saveConfigs();
+  setDirty("js", false);
+  setDirty("css", false);
+  showToast(`Saved “${cfg.title}”.`, "info", 2200);
+  reloadWithCurrentEditorValues();
+}
+async function deleteActiveConfig() {
+  const cfg = getActiveConfig();
+  if (!cfg) return;
+  const ok = await confirmDialog({
+    title: "Delete config",
+    message: `Delete “${cfg.title}”? This can't be undone.`,
+    okLabel: "Delete",
+  });
+  if (!ok) return;
+
+  state.configs = state.configs.filter(c => c.id !== cfg.id);
+  state.activeId = null;
+  saveConfigs();
+  saveActiveId(null);
+  setEditorValue("js", "");
+  setEditorValue("css", "");
+  renderPicker();
+  renderCanvas();
+  renderSectionDisabled();
+  refreshHeaderButtons();
+  showToast(`Deleted “${cfg.title}”.`, "info", 2200);
+}
+function applyTarget(target) {
+  if (!getActiveConfig()) return;
+  if (target === "css") {
+    liveApplyCss();
+    showToast("CSS applied.", "info", 1600);
+  } else {
+    reloadWithCurrentEditorValues();
+    showToast("JS applied — webchat reloaded.", "info", 2000);
+  }
+}
+
+/* ============================================================
+ * New Config modal
+ * ============================================================ */
+function openNewConfigModal() {
+  const modal   = document.getElementById("new-config-modal");
+  const title   = document.getElementById("new-config-title-input");
+  const snippet = document.getElementById("new-config-snippet-input");
+  const error   = document.getElementById("new-config-error");
+  title.value = "";
+  snippet.value = "";
+  error.hidden = true;
+  modal.showModal();
+  title.focus();
+}
+function handleNewConfigSubmit(e) {
+  e.preventDefault();
+  const titleInput   = document.getElementById("new-config-title-input");
+  const snippetInput = document.getElementById("new-config-snippet-input");
+  const errorEl      = document.getElementById("new-config-error");
+
+  const title = titleInput.value.trim();
+  const embedCode = snippetInput.value.trim();
+
+  if (!title) {
+    errorEl.textContent = "Title is required.";
+    errorEl.hidden = false;
+    return;
+  }
+  const url = parseEndpointUrl(embedCode);
+  if (!url) {
+    errorEl.textContent = "Couldn't find initWebchat(\"...\") in the snippet. Paste the full embed code.";
+    errorEl.hidden = false;
+    return;
+  }
+  if (!isCognigyShapedUrl(url)) {
+    showToast("URL doesn't look like a standard Cognigy endpoint; saving anyway.", "info", 4000);
+  }
+
+  const config = {
+    id: uid(),
+    title, embedCode, endpointUrl: url,
+    customJs: "", customCss: "",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+  state.configs.push(config);
+  saveConfigs();
+  renderPicker();
+  document.getElementById("new-config-modal").close();
+  selectConfig(config.id);
+}
+
+/* ============================================================
+ * Confirm dialog
+ * ============================================================ */
+function confirmDialog({ title, message, okLabel = "Confirm" }) {
+  return new Promise((resolve) => {
+    const modal = document.getElementById("confirm-modal");
+    document.getElementById("confirm-title").textContent = title;
+    document.getElementById("confirm-message").textContent = message;
+    const okBtn     = modal.querySelector('[data-confirm="ok"]');
+    const cancelBtn = modal.querySelector('[data-confirm="cancel"]');
+    okBtn.textContent = okLabel;
+    const cleanup = (result) => {
+      okBtn.removeEventListener("click", onOk);
+      cancelBtn.removeEventListener("click", onCancel);
+      modal.removeEventListener("close", onClose);
+      modal.close();
+      resolve(result);
+    };
+    const onOk     = () => cleanup(true);
+    const onCancel = () => cleanup(false);
+    const onClose  = () => resolve(false);
+    okBtn.addEventListener("click", onOk);
+    cancelBtn.addEventListener("click", onCancel);
+    modal.addEventListener("close", onClose, { once: true });
+    modal.showModal();
+    cancelBtn.focus();
+  });
+}
+
+/* ============================================================
+ * Info modal
+ * ============================================================ */
+function openInfoModal() {
+  document.getElementById("info-modal").showModal();
+}
+
+/* ============================================================
+ * Dock visibility + sizing
+ * ============================================================ */
+function applyDockState() {
+  const dock = document.getElementById("dock");
+  dock.style.setProperty("--dock-width", state.ui.dockWidth + "px");
+  dock.style.setProperty("--js-flex",  state.ui.jsFlex);
+  dock.style.setProperty("--css-flex", state.ui.cssFlex);
+  dock.dataset.hidden = state.ui.dockVisible ? "false" : "true";
+  document.getElementById("toggle-dock").setAttribute("aria-pressed", String(state.ui.dockVisible));
+}
+function toggleDock() {
+  state.ui.dockVisible = !state.ui.dockVisible;
+  saveUI();
+  applyDockState();
+}
+
+/* ============================================================
+ * Theme
+ * ============================================================ */
+function effectiveTheme() {
+  if (state.ui.theme === "system") {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  return state.ui.theme;
+}
+function applyTheme() {
+  document.documentElement.dataset.theme = effectiveTheme();
+  const icon  = document.getElementById("theme-icon");
+  const label = document.getElementById("theme-label");
+  if (state.ui.theme === "dark")        { icon.textContent = "☾"; label.textContent = "Night"; }
+  else if (state.ui.theme === "light")  { icon.textContent = "☀"; label.textContent = "Day"; }
+  else                                  { icon.textContent = "◐"; label.textContent = "System"; }
+  applyEditorTheme();
+  pushThemeToIframe();
+}
+function cycleTheme() {
+  const order = ["dark", "light", "system"];
+  const i = order.indexOf(state.ui.theme);
+  state.ui.theme = order[(i + 1) % order.length];
+  saveUI();
+  applyTheme();
+}
+
+/* ============================================================
+ * Dock resize
+ * ============================================================ */
+function wireDockHandle() {
+  const handle = document.getElementById("dock-handle");
+  let dragging = false;
+  let startX = 0;
+  let startWidth = 0;
+
+  const onMove = (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    let w = startWidth + dx;
+    const max = Math.max(280, window.innerWidth - 240);
+    w = Math.max(280, Math.min(max, w));
+    state.ui.dockWidth = w;
+    document.getElementById("dock").style.setProperty("--dock-width", w + "px");
+  };
+  const onUp = () => {
+    if (!dragging) return;
+    dragging = false;
+    handle.classList.remove("is-dragging");
+    document.body.style.cursor = "";
+    saveUI();
+    window.removeEventListener("mousemove", onMove);
+    window.removeEventListener("mouseup", onUp);
+  };
+  handle.addEventListener("mousedown", (e) => {
+    dragging = true;
+    startX = e.clientX;
+    startWidth = state.ui.dockWidth;
+    handle.classList.add("is-dragging");
+    document.body.style.cursor = "col-resize";
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    e.preventDefault();
+  });
+  // Keyboard support: left/right arrows
+  handle.addEventListener("keydown", (e) => {
+    let delta = 0;
+    if (e.key === "ArrowLeft")  delta = -16;
+    if (e.key === "ArrowRight") delta = 16;
+    if (e.shiftKey) delta *= 4;
+    if (!delta) return;
+    e.preventDefault();
+    const max = Math.max(280, window.innerWidth - 240);
+    state.ui.dockWidth = Math.max(280, Math.min(max, state.ui.dockWidth + delta));
+    document.getElementById("dock").style.setProperty("--dock-width", state.ui.dockWidth + "px");
+    saveUI();
+  });
+}
+function wireSectionDivider() {
+  const divider = document.querySelector(".dock-divider");
+  const jsSection  = document.getElementById("section-js");
+  const cssSection = document.getElementById("section-css");
+  let dragging = false;
+  let startY = 0;
+  let startJsHeight = 0;
+  let startCssHeight = 0;
+
+  const onMove = (e) => {
+    if (!dragging) return;
+    const dy = e.clientY - startY;
+    const total = startJsHeight + startCssHeight;
+    let jsH  = Math.max(60, Math.min(total - 60, startJsHeight + dy));
+    let cssH = total - jsH;
+    state.ui.jsFlex  = jsH;
+    state.ui.cssFlex = cssH;
+    const dock = document.getElementById("dock");
+    dock.style.setProperty("--js-flex",  jsH);
+    dock.style.setProperty("--css-flex", cssH);
+  };
+  const onUp = () => {
+    if (!dragging) return;
+    dragging = false;
+    divider.classList.remove("is-dragging");
+    document.body.style.cursor = "";
+    saveUI();
+    window.removeEventListener("mousemove", onMove);
+    window.removeEventListener("mouseup", onUp);
+  };
+  divider.addEventListener("mousedown", (e) => {
+    dragging = true;
+    startY = e.clientY;
+    startJsHeight  = jsSection.getBoundingClientRect().height;
+    startCssHeight = cssSection.getBoundingClientRect().height;
+    divider.classList.add("is-dragging");
+    document.body.style.cursor = "row-resize";
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    e.preventDefault();
+  });
+}
+
+/* ============================================================
+ * Event wiring
+ * ============================================================ */
+function wireEvents() {
+  // Picker
+  document.getElementById("config-picker").addEventListener("change", (e) => {
+    selectConfig(e.target.value || null);
+  });
+  // Header buttons
+  document.getElementById("btn-new").addEventListener("click", openNewConfigModal);
+  document.getElementById("empty-new").addEventListener("click", openNewConfigModal);
+  document.getElementById("btn-save").addEventListener("click", saveActiveConfig);
+  document.getElementById("btn-delete").addEventListener("click", deleteActiveConfig);
+  document.getElementById("toggle-dock").addEventListener("click", toggleDock);
+  document.getElementById("toggle-theme").addEventListener("click", cycleTheme);
+  document.getElementById("btn-info").addEventListener("click", openInfoModal);
+
+  // Section footer actions
+  document.querySelectorAll('[data-action]').forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const action = btn.dataset.action;
+      const target = btn.dataset.target;
+      if (action === "apply") applyTarget(target);
+      else if (action === "save") saveActiveConfig();
+      else if (action === "wrap") toggleWrap(target);
+    });
+  });
+
+  // New Config modal
+  document.getElementById("new-config-form").addEventListener("submit", handleNewConfigSubmit);
+  document.querySelectorAll("[data-close]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.getElementById(btn.dataset.close).close();
+    });
+  });
+
+  // System theme change
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+    if (state.ui.theme === "system") applyTheme();
+  });
+
+  // Keyboard shortcuts
+  window.addEventListener("keydown", (e) => {
+    const meta = e.metaKey || e.ctrlKey;
+    if (!meta) return;
+    const key = e.key.toLowerCase();
+    if (key === "s") {
+      e.preventDefault();
+      if (getActiveConfig() && isAnyDirty()) saveActiveConfig();
+      return;
+    }
+    if (key === "b") {
+      e.preventDefault();
+      toggleDock();
+      return;
+    }
+    if (key === "/") {
+      e.preventDefault();
+      openInfoModal();
+      return;
+    }
+  });
+
+  // Resizers
+  wireDockHandle();
+  wireSectionDivider();
+}
+
+/* ============================================================
+ * Init
+ * ============================================================ */
+function init() {
+  // Make the version available without needing inspect-source.
+  document.title = `Cognigy Demo Harness ${APP_VERSION}`;
+  applyTheme();
+  applyDockState();
+  initEditors();
+  applyEditorTheme();
+  renderPicker();
+  wireEvents();
+
+  if (state.activeId && state.configs.some(c => c.id === state.activeId)) {
+    const cfg = getActiveConfig();
+    setEditorValue("js",  cfg.customJs);
+    setEditorValue("css", cfg.customCss);
+    loadConfigIntoIframe(cfg);
+  } else {
+    state.activeId = null;
+    saveActiveId(null);
+  }
+
+  renderCanvas();
+  renderSectionDisabled();
+  refreshHeaderButtons();
+}
+
+init();
+  </script>
+</body>
+</html>
