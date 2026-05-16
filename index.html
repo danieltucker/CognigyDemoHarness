@@ -261,7 +261,7 @@
     .pill-group .seg {
       display: inline-flex; align-items: center; justify-content: center;
       height: 26px;
-      min-width: 78px;
+      min-width: 104px;
       padding: 0 14px;
       border: 0;
       border-radius: var(--radius-pill);
@@ -270,7 +270,7 @@
       cursor: pointer;
       font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.01em;
       transition: var(--transition);
     }
     .pill-group .seg:hover { color: var(--text); }
@@ -779,8 +779,8 @@
       overflow: hidden;
     }
     .endpoint-row {
-      display: flex; align-items: center; gap: 8px;
-      padding: 6px 10px 6px 12px;
+      display: flex; align-items: center; gap: 4px;
+      padding: 6px 8px 6px 12px;
       background: var(--bg);
       transition: background var(--transition);
     }
@@ -792,6 +792,15 @@
       color: var(--accent);
       font-size: 8px;
       margin-right: 2px;
+    }
+    .endpoint-row .btn-icon {
+      width: 26px; height: 26px;
+    }
+    .endpoint-row .btn-icon svg { width: 13px; height: 13px; }
+    .endpoint-row .btn-icon--accent:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
     }
     .endpoint-title-input {
       flex: 1;
@@ -960,10 +969,10 @@
   <main class="app-main">
     <aside id="dock" class="dock" data-scope="endpoint" aria-label="Editor panels">
       <div class="dock-scope">
-        <span class="dock-scope-label">Editing</span>
-        <div class="pill-group" role="group" aria-label="Editing scope">
-          <button class="seg" type="button" data-scope="endpoint" aria-pressed="true">Endpoint</button>
-          <button class="seg" type="button" data-scope="env" aria-pressed="false">Env</button>
+        <span class="dock-scope-label">Changes apply to</span>
+        <div class="pill-group" role="group" aria-label="Changes apply to">
+          <button class="seg" type="button" data-scope="endpoint" aria-pressed="true">This endpoint</button>
+          <button class="seg" type="button" data-scope="env" aria-pressed="false">Whole env</button>
         </div>
       </div>
 
@@ -1134,7 +1143,7 @@
         <button class="btn-icon" type="button" data-close="info-modal" aria-label="Close">✕</button>
       </header>
 
-      <p class="info-version">Version <kbd id="info-version-kbd">v0.3.0</kbd></p>
+      <p class="info-version">Version <kbd id="info-version-kbd">v0.4.0</kbd></p>
       <p class="info-meta">A single-page harness for demoing Cognigy webchat. Group endpoints into environments with shared JS/CSS, then layer per-endpoint overrides on top.</p>
 
       <h3 class="info-subhead">Keyboard shortcuts</h3>
@@ -1149,7 +1158,7 @@
       </table>
 
       <h3 class="info-subhead">Editing scope</h3>
-      <p class="info-meta">Switch the dock's <strong>Endpoint / Env</strong> toggle to edit either layer. When the webchat loads, env JS/CSS runs first, then endpoint JS/CSS runs after — endpoint styles override env via CSS specificity.</p>
+      <p class="info-meta">The dock's <strong>Changes apply to</strong> toggle controls whether your edits affect just the current endpoint or every endpoint in the active environment. When the chat loads, env JS/CSS runs first, then endpoint JS/CSS runs after — endpoint styles override env via CSS specificity.</p>
 
       <footer class="modal-footer">
         <button class="btn btn-primary" type="button" data-close="info-modal">Got it</button>
@@ -1161,7 +1170,7 @@
 
   <script type="module">
 // =============================================================
-// Cognigy Demo Harness — single-file build (v0.3.0)
+// Cognigy Demo Harness — single-file build (v0.4.0)
 // Data model: envs[].endpoints[]
 // JS/CSS cascade: env-level applied first, endpoint-level appended.
 // =============================================================
@@ -1173,7 +1182,7 @@ import { javascript } from "@codemirror/lang-javascript";
 import { css } from "@codemirror/lang-css";
 import { oneDark } from "@codemirror/theme-one-dark";
 
-const APP_VERSION = "v0.3.0";
+const APP_VERSION = "v0.4.0";
 
 /* ============================================================
  * Storage keys
@@ -1924,8 +1933,15 @@ function applyTarget(target) {
 }
 
 /* ============================================================
- * New Endpoint modal
+ * New / Edit / Copy endpoint
+ *
+ * The new-endpoint-modal is shared between two modes via
+ * dataset.mode = "new" | "edit". Edit mode tracks which
+ * endpoint is being modified via editTargetEnvId / Id.
  * ============================================================ */
+let editTargetEnvId = null;
+let editTargetEndpointId = null;
+
 function openNewEndpointModal() {
   const env = getActiveEnv();
   if (!env) {
@@ -1936,15 +1952,62 @@ function openNewEndpointModal() {
   const title   = document.getElementById("new-endpoint-title-input");
   const snippet = document.getElementById("new-endpoint-snippet-input");
   const error   = document.getElementById("new-endpoint-error");
+  modal.dataset.mode = "new";
+  editTargetEnvId = null;
+  editTargetEndpointId = null;
   document.getElementById("new-endpoint-title").textContent = `New Endpoint in "${env.name}"`;
+  modal.querySelector('button[type="submit"]').textContent = "Save Endpoint";
   title.value = ""; snippet.value = ""; error.hidden = true;
   modal.showModal();
   title.focus();
 }
+
+function openEditEndpointModal(envId, epId) {
+  const env = state.envs.find(e => e.id === envId);
+  const ep  = env?.endpoints.find(x => x.id === epId);
+  if (!env || !ep) return;
+  const modal   = document.getElementById("new-endpoint-modal");
+  const title   = document.getElementById("new-endpoint-title-input");
+  const snippet = document.getElementById("new-endpoint-snippet-input");
+  const error   = document.getElementById("new-endpoint-error");
+  modal.dataset.mode = "edit";
+  editTargetEnvId = envId;
+  editTargetEndpointId = epId;
+  document.getElementById("new-endpoint-title").textContent = `Edit "${ep.title}"`;
+  modal.querySelector('button[type="submit"]').textContent = "Save Changes";
+  title.value = ep.title;
+  snippet.value = ep.embedCode;
+  error.hidden = true;
+  modal.showModal();
+  title.focus();
+  title.select();
+}
+
+function copyEndpoint(envId, epId) {
+  const env = state.envs.find(e => e.id === envId);
+  const ep  = env?.endpoints.find(x => x.id === epId);
+  if (!env || !ep) return;
+  const copy = {
+    id: uid(),
+    title: `${ep.title} (copy)`,
+    embedCode: ep.embedCode,
+    endpointUrl: ep.endpointUrl,
+    customJs:  ep.customJs  || "",
+    customCss: ep.customCss || "",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+  env.endpoints.push(copy);
+  persistEnvs();
+  if (document.getElementById("manage-envs-modal").open) renderEnvsModal();
+  renderPickers();
+  showToast(`Copied to "${copy.title}".`, "info", 2400);
+}
+
 function handleNewEndpointSubmit(e) {
   e.preventDefault();
-  const env = getActiveEnv();
-  if (!env) return;
+  const modal = document.getElementById("new-endpoint-modal");
+  const isEdit = modal.dataset.mode === "edit";
 
   const titleInput   = document.getElementById("new-endpoint-title-input");
   const snippetInput = document.getElementById("new-endpoint-snippet-input");
@@ -1968,6 +2031,35 @@ function handleNewEndpointSubmit(e) {
     showToast("URL doesn't look like a standard Cognigy endpoint; saving anyway.", "info", 4000);
   }
 
+  if (isEdit) {
+    const env = state.envs.find(e => e.id === editTargetEnvId);
+    const ep  = env?.endpoints.find(x => x.id === editTargetEndpointId);
+    if (!env || !ep) { modal.close(); return; }
+
+    const urlChanged = ep.endpointUrl !== url;
+    ep.title       = title;
+    ep.embedCode   = embedCode;
+    ep.endpointUrl = url;
+    ep.updatedAt   = new Date().toISOString();
+    persistEnvs();
+    modal.close();
+    if (document.getElementById("manage-envs-modal").open) renderEnvsModal();
+    renderPickers();
+
+    // If we just edited the currently-loaded endpoint and the URL changed,
+    // reload the iframe so the chat reflects the new endpoint.
+    if (urlChanged &&
+        state.activeEnvId === editTargetEnvId &&
+        state.activeEndpointId === editTargetEndpointId) {
+      loadIframeFromActive();
+    }
+    showToast(`Updated "${title}".`, "info", 2400);
+    return;
+  }
+
+  // New flow
+  const env = getActiveEnv();
+  if (!env) return;
   const endpoint = {
     id: uid(),
     title, embedCode, endpointUrl: url,
@@ -1977,7 +2069,7 @@ function handleNewEndpointSubmit(e) {
   };
   env.endpoints.push(endpoint);
   persistEnvs();
-  document.getElementById("new-endpoint-modal").close();
+  modal.close();
   selectEndpoint(endpoint.id);
 }
 
@@ -2151,7 +2243,18 @@ function renderEnvDetail() {
       }
       li.innerHTML =
         `<input type="text" class="endpoint-title-input" maxlength="80" value="${escapeHtml(ep.title)}" aria-label="Endpoint title">` +
-        `<button type="button" class="btn-icon btn-icon--danger" title="Delete endpoint" aria-label="Delete endpoint">✕</button>`;
+        `<button type="button" class="btn-icon btn-icon--accent" data-action="edit" title="Edit endpoint" aria-label="Edit endpoint">` +
+          `<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` +
+            `<path d="M8.7 2.7l2.6 2.6L5 11.5H2.5V9L8.7 2.7z"/>` +
+          `</svg>` +
+        `</button>` +
+        `<button type="button" class="btn-icon btn-icon--accent" data-action="copy" title="Duplicate endpoint" aria-label="Duplicate endpoint">` +
+          `<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">` +
+            `<rect x="4.5" y="4.5" width="7.5" height="7.5" rx="1"/>` +
+            `<path d="M9.5 4.5V3.5A1 1 0 0 0 8.5 2.5h-5A1 1 0 0 0 2.5 3.5v5A1 1 0 0 0 3.5 9.5H4.5"/>` +
+          `</svg>` +
+        `</button>` +
+        `<button type="button" class="btn-icon btn-icon--danger" data-action="delete" title="Delete endpoint" aria-label="Delete endpoint">✕</button>`;
 
       const inp = li.querySelector("input");
       inp.addEventListener("change", () => {
@@ -2161,8 +2264,15 @@ function renderEnvDetail() {
         renderPickers();
       });
 
-      const del = li.querySelector("button");
-      del.addEventListener("click", async () => {
+      li.querySelector('[data-action="edit"]').addEventListener("click", () => {
+        openEditEndpointModal(env.id, ep.id);
+      });
+
+      li.querySelector('[data-action="copy"]').addEventListener("click", () => {
+        copyEndpoint(env.id, ep.id);
+      });
+
+      li.querySelector('[data-action="delete"]').addEventListener("click", async () => {
         const ok = await confirmDialog({
           title: "Delete endpoint",
           message: `Delete "${ep.title}"?`,
@@ -2301,7 +2411,23 @@ function cycleTheme() {
 
 /* ============================================================
  * Dock resize
+ *
+ * While dragging, mask pointer events on the webchat iframe and
+ * the CodeMirror editors. Otherwise the cursor crossing into the
+ * iframe captures the mousemove stream (iframes have their own
+ * document) and the drag silently breaks mid-motion. The editors
+ * are masked defensively to prevent text-selection focus-stealing.
  * ============================================================ */
+function setDragMask(on) {
+  const iframe = document.getElementById("webchat-frame");
+  if (iframe) iframe.style.pointerEvents = on ? "none" : "";
+  document.querySelectorAll(".cm-editor").forEach(el => {
+    el.style.pointerEvents = on ? "none" : "";
+  });
+  // Hint to the browser that we're in a drag — disables text selection.
+  document.body.style.userSelect = on ? "none" : "";
+}
+
 function wireDockHandle() {
   const handle = document.getElementById("dock-handle");
   let dragging = false, startX = 0, startWidth = 0;
@@ -2318,6 +2444,7 @@ function wireDockHandle() {
     dragging = false;
     handle.classList.remove("is-dragging");
     document.body.style.cursor = "";
+    setDragMask(false);
     saveUI();
     window.removeEventListener("mousemove", onMove);
     window.removeEventListener("mouseup", onUp);
@@ -2327,6 +2454,7 @@ function wireDockHandle() {
     startX = e.clientX; startWidth = state.ui.dockWidth;
     handle.classList.add("is-dragging");
     document.body.style.cursor = "col-resize";
+    setDragMask(true);
     window.addEventListener("mousemove", onMove);
     window.addEventListener("mouseup", onUp);
     e.preventDefault();
@@ -2365,6 +2493,7 @@ function wireSectionDivider() {
     dragging = false;
     divider.classList.remove("is-dragging");
     document.body.style.cursor = "";
+    setDragMask(false);
     saveUI();
     window.removeEventListener("mousemove", onMove);
     window.removeEventListener("mouseup", onUp);
@@ -2376,6 +2505,7 @@ function wireSectionDivider() {
     startCssHeight = cssSection.getBoundingClientRect().height;
     divider.classList.add("is-dragging");
     document.body.style.cursor = "row-resize";
+    setDragMask(true);
     window.addEventListener("mousemove", onMove);
     window.addEventListener("mouseup", onUp);
     e.preventDefault();

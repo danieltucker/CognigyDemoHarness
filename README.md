@@ -4,6 +4,8 @@ A single-page, zero-dependency harness for demoing [Cognigy Webchat](https://git
 
 Built for the moments when you're about to demo a chatbot and you'd rather pick "Bank of Westlake — Production" from a dropdown than dig through Notion for the embed code again.
 
+**Live: <https://danieltucker.github.io/CognigyDemoHarness/>**
+
 ![Cognigy Demo Harness screenshot](docs/screenshot.png)
 
 > Drop a screenshot at `docs/screenshot.png` (or replace the path above) once you have one.
@@ -45,7 +47,8 @@ Push the repo, enable Pages under **Settings → Pages → Source: Deploy from a
 - **Dark / light / system theme** — the entire app *and* the chat canvas follow the theme.
 - **Keyboard shortcuts** for save, panel toggle, apply, and help.
 - **localStorage persistence** — endpoints, env config, theme, panel sizes, line-wrap state all survive a refresh.
-- **Single file**, no build tooling, no `node_modules`, ~90KB.
+- **Copy & edit endpoints** — duplicate any saved endpoint (with its JS/CSS) or edit its title and embed snippet after the fact.
+- **Single file**, no build tooling, no `node_modules`, ~95KB.
 
 ---
 
@@ -69,7 +72,7 @@ The header shows the hierarchy: env (parent, accent-tinted) **›** endpoint (ch
 
 ### Adding per-endpoint JS/CSS
 
-1. With an endpoint loaded, leave the **Editing** toggle (top of the dock) set to **Endpoint**.
+1. With an endpoint loaded, leave the **Changes apply to** toggle (top of the dock) set to **This endpoint**.
 2. Type into the JS or CSS editor on the left.
 3. Click **Apply** (or hit `Cmd/Ctrl + Enter`) to inject the change into the live chat. CSS swaps without a reload; JS re-runs by reloading the iframe.
 4. Click **Save** (or `Cmd/Ctrl + S`) to persist the changes against that endpoint.
@@ -78,7 +81,7 @@ The header shows the hierarchy: env (parent, accent-tinted) **›** endpoint (ch
 
 Env-level styles share across every endpoint in the env — useful for brand colors, fonts, or shared event handlers.
 
-1. Flip the **Editing** toggle in the dock to **Env**. The active half lights up purple; section labels show a small `Env` badge so you know which scope you're editing.
+1. Flip the **Changes apply to** toggle in the dock to **Whole env**. The active half lights up purple; section labels show a small `Env` badge so you know which scope you're editing.
 2. Edit the JS or CSS as normal.
 3. Save. Env-level styles apply *under* the endpoint's own JS/CSS — the endpoint can override via CSS specificity, and endpoint JS runs after env JS.
 
@@ -88,7 +91,9 @@ When the chat loads, the order is: env CSS, then endpoint CSS; env JS runs, then
 
 Pick **✎ Manage envs…** at the bottom of the env dropdown to open the management modal. From there:
 
-- Rename envs and endpoints inline (click the title and edit)
+- Rename envs inline (click the name and edit)
+- Edit endpoint configurations — click the **pencil icon** next to any endpoint to change its title or embed snippet
+- Duplicate endpoints — click the **copy icon** to clone an endpoint (with its JS/CSS) into the same env
 - Add or delete endpoints in any env
 - Delete environments — including the last one (you'll return to the empty state)
 
@@ -154,7 +159,8 @@ The iframe template uses `<\/script>` escape sequences inside the JS string lite
 
 ## Project status
 
-- **v0.3.0** — current. Reworked top bar with hierarchical env › endpoint pickers, no auto-default env, amplified scope toggle, info-glyph button.
+- **v0.4.0** — current. Copy + edit endpoint flows, scope-toggle copy clarified ("Changes apply to: This endpoint / Whole env"), drag/resize fix for the dock when the cursor crosses the iframe.
+- **v0.3.0** — reworked top bar with hierarchical env › endpoint pickers, no auto-default env, amplified scope toggle, info-glyph button.
 - **v0.2.0** — environments + endpoints, cascade, scope toggle, manage-envs modal.
 - **v0.1.0** — flat config list (auto-migrated forward).
 
@@ -164,6 +170,7 @@ Possible future work (no commitments):
 - Custom dropdown popovers instead of native `<select>` for the env picker actions
 - Per-endpoint device-frame toggle (mobile / desktop preview)
 - Versioning or undo for JS/CSS edits
+- Move endpoints between envs
 
 ---
 
