@@ -119,9 +119,7 @@
       font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
       font-size: 0.92em;
     }
-    code {
-      background: var(--bg-2); padding: 1px 5px; border-radius: var(--radius-sm);
-    }
+    code { background: var(--bg-2); padding: 1px 5px; border-radius: var(--radius-sm); }
     .visually-hidden {
       position: absolute; width: 1px; height: 1px;
       padding: 0; margin: -1px; overflow: hidden;
@@ -140,8 +138,7 @@
       background: transparent;
       color: var(--text);
       cursor: pointer;
-      font-size: 13px;
-      font-weight: 500;
+      font-size: 13px; font-weight: 500;
       white-space: nowrap;
       transition: background var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition);
     }
@@ -150,57 +147,38 @@
     .btn-primary {
       background: var(--accent); color: var(--accent-text); border-color: var(--accent);
     }
-    .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover); border-color: var(--accent-hover);
-    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
     .btn-secondary {
       background: var(--bg-2); border-color: var(--border); color: var(--text);
     }
-    .btn-secondary:hover:not(:disabled) {
-      background: var(--bg-3); border-color: var(--border-strong);
-    }
+    .btn-secondary:hover:not(:disabled) { background: var(--bg-3); border-color: var(--border-strong); }
     .btn-ghost {
       background: transparent; border-color: transparent; color: var(--text-muted);
     }
-    .btn-ghost:hover:not(:disabled) {
-      background: var(--bg-2); color: var(--text);
-    }
-    .btn-ghost[aria-pressed="true"] {
-      background: var(--accent-soft); color: var(--accent);
-    }
-    .btn-danger {
-      background: var(--danger); color: #fff; border-color: var(--danger);
-    }
+    .btn-ghost:hover:not(:disabled) { background: var(--bg-2); color: var(--text); }
+    .btn-ghost[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
     .btn-danger:hover:not(:disabled) { filter: brightness(1.08); }
-    .btn-danger-outline {
-      border-color: var(--border); color: var(--text-muted);
-    }
+    .btn-danger-outline { border-color: var(--border); color: var(--text-muted); }
     .btn-danger-outline:hover:not(:disabled) {
       background: var(--danger-soft); border-color: var(--danger); color: var(--danger);
     }
-    .btn-sm {
-      height: 26px; padding: 0 10px; font-size: 12px; gap: 6px;
-    }
-    .btn-lg {
-      height: 38px; padding: 0 18px; font-size: 14px;
-    }
+    .btn-sm { height: 26px; padding: 0 10px; font-size: 12px; gap: 6px; }
+    .btn-lg { height: 38px; padding: 0 18px; font-size: 14px; }
     .btn-icon {
       display: inline-flex; align-items: center; justify-content: center;
       width: 32px; height: 32px;
       border-radius: var(--radius);
       background: transparent; border: 1px solid transparent;
-      cursor: pointer;
-      color: var(--text-muted);
+      cursor: pointer; color: var(--text-muted);
       transition: var(--transition);
     }
-    .btn-icon:hover {
-      background: var(--bg-2); color: var(--text); border-color: var(--border);
-    }
-    .btn-icon--danger:hover {
-      background: var(--danger-soft); color: var(--danger); border-color: var(--danger);
-    }
+    .btn-icon:hover { background: var(--bg-2); color: var(--text); border-color: var(--border); }
+    .btn-icon--danger:hover { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+    .btn-icon--accent:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
     .btn-icon:focus-visible { outline: none; box-shadow: var(--focus-ring); }
     .btn-icon svg { width: 16px; height: 16px; }
+    .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
 
     /* === Keyboard hint sub-pill (inside buttons) =============== */
     .kbd-hint {
@@ -216,14 +194,13 @@
       background: rgba(255, 255, 255, 0.18);
       color: rgba(255, 255, 255, 0.95);
     }
-    .btn-secondary .kbd-hint,
-    .btn-ghost .kbd-hint {
+    .btn-secondary .kbd-hint, .btn-ghost .kbd-hint {
       background: var(--bg-3);
       color: var(--text-muted);
       border: 1px solid var(--border);
     }
 
-    /* === Pill (toggle / status) ================================= */
+    /* === Pill (toggle button — single, e.g. Code) ============== */
     .pill {
       display: inline-flex; align-items: center; gap: 8px;
       height: 30px; padding: 0 12px;
@@ -232,8 +209,7 @@
       background: var(--bg-2);
       color: var(--text);
       cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 12px; font-weight: 600;
       letter-spacing: 0.01em;
       transition: var(--transition);
     }
@@ -249,11 +225,10 @@
       font-size: 13px; line-height: 1;
     }
 
-    /* === Segmented pill-group (scope toggle) ==================== */
+    /* === Segmented pill-group (scope toggle, theme picker) ===== */
     .pill-group {
       display: inline-flex;
-      padding: 3px;
-      gap: 3px;
+      padding: 3px; gap: 3px;
       background: var(--bg-2);
       border: 1px solid var(--border);
       border-radius: var(--radius-pill);
@@ -261,18 +236,18 @@
     .pill-group .seg {
       display: inline-flex; align-items: center; justify-content: center;
       height: 26px;
-      min-width: 104px;
+      min-width: 88px;
       padding: 0 14px;
       border: 0;
       border-radius: var(--radius-pill);
       background: transparent;
       color: var(--text-muted);
       cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 12px; font-weight: 600;
       letter-spacing: 0.01em;
       transition: var(--transition);
     }
+    .pill-group--scope .seg { min-width: 104px; }
     .pill-group .seg:hover { color: var(--text); }
     .pill-group .seg:focus-visible { outline: none; box-shadow: var(--focus-ring); }
     .pill-group .seg[aria-pressed="true"] {
@@ -305,15 +280,12 @@
       box-shadow: 0 0 0 3px var(--accent-soft);
     }
     .hpicker[data-disabled="true"] {
-      opacity: 0.4;
-      cursor: not-allowed;
+      opacity: 0.4; cursor: not-allowed;
     }
     .hpicker[data-disabled="true"] select { pointer-events: none; }
     .hpicker::after {
       content: "";
-      position: absolute;
-      right: 10px;
-      top: 50%;
+      position: absolute; right: 10px; top: 50%;
       width: 8px; height: 8px;
       transform: translateY(-65%) rotate(45deg);
       border-right: 1.5px solid var(--text-muted);
@@ -321,8 +293,7 @@
       pointer-events: none;
     }
     .hpicker-icon {
-      display: inline-flex;
-      align-items: center; justify-content: center;
+      display: inline-flex; align-items: center; justify-content: center;
       width: 16px; height: 16px;
       color: var(--text-muted);
       flex-shrink: 0;
@@ -334,15 +305,12 @@
       color: var(--text);
       font: inherit;
       font-size: 13px;
-      padding: 0;
-      margin: 0;
+      padding: 0; margin: 0;
       cursor: inherit;
       outline: none;
-      min-width: 120px;
-      max-width: 260px;
+      min-width: 120px; max-width: 260px;
       text-overflow: ellipsis;
     }
-    /* Env (parent / context) — emphasized with accent tint */
     .hpicker--env {
       background: var(--accent-soft);
       border-color: transparent;
@@ -353,20 +321,14 @@
     }
     .hpicker--env .hpicker-icon { color: var(--accent); }
     .hpicker--env .hpicker-select { font-weight: 600; }
-    .hpicker--env::after {
-      border-right-color: var(--accent);
-      border-bottom-color: var(--accent);
-    }
-    /* Endpoint (child / current selection) — standard */
+    .hpicker--env::after { border-right-color: var(--accent); border-bottom-color: var(--accent); }
     .hpicker--endpoint .hpicker-icon { color: var(--text-muted); }
     .hpicker--endpoint[data-empty="true"] .hpicker-select {
       color: var(--text-muted);
       font-style: italic;
     }
-
     .hpicker-separator {
-      display: inline-flex;
-      align-items: center; justify-content: center;
+      display: inline-flex; align-items: center; justify-content: center;
       width: 12px;
       color: var(--text-dim);
       font-size: 16px;
@@ -383,8 +345,7 @@
     }
     .brand-group {
       display: flex; align-items: center; gap: 12px;
-      padding-right: 10px;
-      margin-right: 6px;
+      padding-right: 10px; margin-right: 6px;
       border-right: 1px solid var(--border);
       height: 36px;
     }
@@ -395,16 +356,13 @@
       color: #ffffff;
       border-radius: 9px;
       font-weight: 800;
-      font-size: 13px;
-      letter-spacing: -0.04em;
+      font-size: 13px; letter-spacing: -0.04em;
       box-shadow: 0 4px 14px rgba(124, 92, 255, 0.42),
                   inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
     .brand-title {
-      font-weight: 600;
-      font-size: 13.5px;
-      letter-spacing: -0.01em;
-      white-space: nowrap;
+      font-weight: 600; font-size: 13.5px;
+      letter-spacing: -0.01em; white-space: nowrap;
       color: var(--text);
     }
     .header-group { display: flex; align-items: center; gap: 6px; }
@@ -432,10 +390,11 @@
 
     .dock-scope {
       display: flex; align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       padding: 10px 14px;
       flex-shrink: 0;
+      flex-wrap: wrap;
+      row-gap: 8px;
       border-bottom: 1px solid var(--border);
       background: var(--bg-1);
     }
@@ -446,8 +405,9 @@
       text-transform: uppercase;
       color: var(--text-muted);
     }
+    .dock-scope-spacer { flex: 1; }
 
-    .section { display: flex; flex-direction: column; min-height: 60px; overflow: hidden; }
+    .section { display: flex; flex-direction: column; min-height: 36px; overflow: hidden; }
     #section-js  { flex: var(--js-flex, 1.5) 1 0; }
     #section-css { flex: var(--css-flex, 1) 1 0; }
 
@@ -469,9 +429,7 @@
       background: var(--warning);
       box-shadow: 0 0 0 3px var(--warning-soft);
     }
-    .section[data-disabled="true"] .status-dot {
-      background: var(--text-dim); box-shadow: none;
-    }
+    .section[data-disabled="true"] .status-dot { background: var(--text-dim); box-shadow: none; }
     .section-title {
       font-size: 10.5px;
       font-weight: 700;
@@ -501,17 +459,7 @@
     .editor-wrap { display: flex; flex-direction: column; min-height: 0; flex: 1; }
     .editor { flex: 1; min-height: 0; overflow: hidden; }
     .editor .cm-editor { height: 100%; }
-    .section[data-disabled="true"] .editor,
-    .section[data-disabled="true"] .section-footer { opacity: 0.45; pointer-events: none; }
-
-    .section-footer {
-      display: flex; align-items: center; gap: 6px;
-      padding: 8px 12px;
-      border-top: 1px solid var(--border);
-      background: var(--bg-1);
-      flex-shrink: 0;
-    }
-    .footer-spacer { flex: 1; }
+    .section[data-disabled="true"] .editor { opacity: 0.45; pointer-events: none; }
 
     /* === Dock dividers ========================================= */
     .dock-divider {
@@ -682,7 +630,7 @@
     kbd + kbd { margin-left: 2px; }
     .info-meta { color: var(--text-muted); font-size: 12px; margin: 0; }
 
-    /* === Manage Envs modal ====================================== */
+    /* === Configuration modal (envs + preferences) =============== */
     .envs-layout {
       display: grid;
       grid-template-columns: 220px 1fr;
@@ -699,6 +647,10 @@
       border-right: 1px solid var(--border);
       min-height: 0;
     }
+    .envs-sidebar-section { display: flex; flex-direction: column; min-height: 0; }
+    .envs-sidebar-section + .envs-sidebar-section {
+      border-top: 1px solid var(--border);
+    }
     .envs-sidebar-header {
       padding: 12px 14px 6px;
       font-size: 10.5px; font-weight: 700;
@@ -710,6 +662,7 @@
       overflow-y: auto;
       padding: 4px 8px;
       display: flex; flex-direction: column; gap: 2px;
+      min-height: 0;
     }
     .env-list-item {
       display: flex; align-items: center; gap: 8px;
@@ -721,8 +674,7 @@
       color: var(--text);
       cursor: pointer;
       text-align: left;
-      font: inherit;
-      font-size: 13px;
+      font: inherit; font-size: 13px;
       transition: var(--transition);
     }
     .env-list-item:hover { background: var(--bg-2); }
@@ -746,7 +698,6 @@
     }
     .envs-sidebar-footer {
       padding: 8px 8px 10px;
-      border-top: 1px solid var(--border);
     }
     .envs-sidebar-footer .btn { width: 100%; justify-content: center; }
     .envs-empty {
@@ -755,6 +706,10 @@
       color: var(--text-muted); font-size: 12px;
       padding: 16px;
       text-align: center;
+    }
+    .prefs-list {
+      padding: 4px 8px 12px;
+      display: flex; flex-direction: column; gap: 2px;
     }
 
     .env-detail {
@@ -793,15 +748,8 @@
       font-size: 8px;
       margin-right: 2px;
     }
-    .endpoint-row .btn-icon {
-      width: 26px; height: 26px;
-    }
+    .endpoint-row .btn-icon { width: 26px; height: 26px; }
     .endpoint-row .btn-icon svg { width: 13px; height: 13px; }
-    .endpoint-row .btn-icon--accent:hover {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: var(--accent);
-    }
     .endpoint-title-input {
       flex: 1;
       font: inherit; font-size: 13px;
@@ -840,6 +788,10 @@
     }
     .danger-zone .info-subhead { color: var(--danger); margin: 0; }
     .danger-zone .field-hint { margin: 0; }
+
+    /* Appearance pane inside Configuration */
+    .appearance-pane h2 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+    .appearance-pane .field-hint { margin-bottom: 4px; }
 
     /* === Toasts ================================================ */
     .toast-container {
@@ -898,7 +850,7 @@
       }
       .dock-handle { display: none; }
       .envs-layout { grid-template-columns: 1fr; }
-      .envs-sidebar { max-height: 200px; }
+      .envs-sidebar { max-height: 240px; }
     }
   </style>
 </head>
@@ -932,16 +884,16 @@
     <div class="header-divider" aria-hidden="true"></div>
 
     <div class="header-group">
-      <button id="btn-new" class="btn btn-secondary" type="button" disabled title="Add a new endpoint to this environment">
-        <span aria-hidden="true">+</span>
-        <span>New</span>
+      <button id="btn-config" class="btn btn-secondary" type="button" aria-label="Open configuration">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="8" cy="8" r="2.2"/>
+          <path d="M8 1.5v1.7M8 12.8v1.7M3.4 3.4l1.2 1.2M11.4 11.4l1.2 1.2M1.5 8h1.7M12.8 8h1.7M3.4 12.6l1.2-1.2M11.4 4.6l1.2-1.2"/>
+        </svg>
+        <span>Configuration</span>
       </button>
       <button id="btn-save" class="btn btn-primary" type="button" disabled aria-label="Save current scope">
         <span>Save</span>
         <span class="kbd-hint" aria-hidden="true">⌘S</span>
-      </button>
-      <button id="btn-delete" class="btn btn-danger-outline" type="button" disabled aria-label="Delete current endpoint">
-        Delete
       </button>
     </div>
 
@@ -951,10 +903,6 @@
       <button id="toggle-dock" class="pill" type="button" aria-pressed="true" aria-label="Toggle code panels">
         <span class="pill-icon" aria-hidden="true">⌘</span>
         <span>Code</span>
-      </button>
-      <button id="toggle-theme" class="pill" type="button" aria-label="Toggle theme">
-        <span class="pill-icon" id="theme-icon" aria-hidden="true">☾</span>
-        <span id="theme-label">Night</span>
       </button>
       <button id="btn-info" class="btn-icon" type="button" aria-label="About and keyboard shortcuts" title="About">
         <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
@@ -970,10 +918,14 @@
     <aside id="dock" class="dock" data-scope="endpoint" aria-label="Editor panels">
       <div class="dock-scope">
         <span class="dock-scope-label">Changes apply to</span>
-        <div class="pill-group" role="group" aria-label="Changes apply to">
+        <div class="pill-group pill-group--scope" role="group" aria-label="Changes apply to">
           <button class="seg" type="button" data-scope="endpoint" aria-pressed="true">This endpoint</button>
           <button class="seg" type="button" data-scope="env" aria-pressed="false">Whole env</button>
         </div>
+        <div class="dock-scope-spacer"></div>
+        <button id="toggle-wrap" class="btn btn-ghost btn-sm" type="button" aria-pressed="false" title="Toggle line wrap (both editors)">
+          Wrap
+        </button>
       </div>
 
       <section id="section-js" class="section" data-section="js" data-dirty="false">
@@ -984,17 +936,6 @@
         </header>
         <div class="editor-wrap">
           <div id="editor-js" class="editor" aria-label="JavaScript editor"></div>
-          <footer class="section-footer">
-            <button class="btn btn-ghost btn-sm" type="button" data-action="wrap" data-target="js" aria-pressed="false" title="Toggle line wrap">
-              Wrap
-            </button>
-            <div class="footer-spacer"></div>
-            <button class="btn btn-secondary btn-sm" type="button" data-action="apply" data-target="js" disabled>
-              <span>Apply</span>
-              <span class="kbd-hint" aria-hidden="true">⌘↵</span>
-            </button>
-            <button class="btn btn-primary btn-sm" type="button" data-action="save" data-target="js" disabled>Save</button>
-          </footer>
         </div>
       </section>
 
@@ -1008,17 +949,6 @@
         </header>
         <div class="editor-wrap">
           <div id="editor-css" class="editor" aria-label="CSS editor"></div>
-          <footer class="section-footer">
-            <button class="btn btn-ghost btn-sm" type="button" data-action="wrap" data-target="css" aria-pressed="false" title="Toggle line wrap">
-              Wrap
-            </button>
-            <div class="footer-spacer"></div>
-            <button class="btn btn-secondary btn-sm" type="button" data-action="apply" data-target="css" disabled>
-              <span>Apply</span>
-              <span class="kbd-hint" aria-hidden="true">⌘↵</span>
-            </button>
-            <button class="btn btn-primary btn-sm" type="button" data-action="save" data-target="css" disabled>Save</button>
-          </footer>
         </div>
       </section>
     </aside>
@@ -1042,7 +972,7 @@
     </section>
   </main>
 
-  <!-- New Endpoint modal -->
+  <!-- New / Edit Endpoint modal (shared) -->
   <dialog id="new-endpoint-modal" class="modal" aria-labelledby="new-endpoint-title">
     <form method="dialog" id="new-endpoint-form" class="modal-body">
       <header class="modal-header">
@@ -1087,7 +1017,7 @@
     </div>
   </dialog>
 
-  <!-- Prompt modal (single text input) -->
+  <!-- Prompt modal -->
   <dialog id="prompt-modal" class="modal" aria-labelledby="prompt-title">
     <form method="dialog" id="prompt-form" class="modal-body">
       <header class="modal-header">
@@ -1105,23 +1035,33 @@
     </form>
   </dialog>
 
-  <!-- Manage Envs modal -->
+  <!-- Configuration modal (envs + preferences) -->
   <dialog id="manage-envs-modal" class="modal modal--wide" aria-labelledby="envs-title">
     <div class="modal-body">
       <header class="modal-header">
-        <h2 id="envs-title">Manage Environments</h2>
+        <h2 id="envs-title">Configuration</h2>
         <button class="btn-icon" type="button" data-close="manage-envs-modal" aria-label="Close">✕</button>
       </header>
 
       <div class="envs-layout">
         <aside class="envs-sidebar">
-          <div class="envs-sidebar-header">Environments</div>
-          <div id="envs-list" class="envs-list"></div>
-          <div class="envs-sidebar-footer">
-            <button id="envs-new-btn" class="btn btn-secondary btn-sm" type="button">
-              <span aria-hidden="true">+</span>
-              <span>New env</span>
-            </button>
+          <div class="envs-sidebar-section" style="flex:1; min-height:0;">
+            <div class="envs-sidebar-header">Environments</div>
+            <div id="envs-list" class="envs-list"></div>
+            <div class="envs-sidebar-footer">
+              <button id="envs-new-btn" class="btn btn-primary btn-sm" type="button">
+                <span aria-hidden="true">+</span>
+                <span>New env</span>
+              </button>
+            </div>
+          </div>
+          <div class="envs-sidebar-section">
+            <div class="envs-sidebar-header">Preferences</div>
+            <div class="prefs-list">
+              <button class="env-list-item" type="button" data-pref="appearance">
+                <span class="env-name-text">Appearance</span>
+              </button>
+            </div>
           </div>
         </aside>
         <div id="env-detail" class="env-detail">
@@ -1143,22 +1083,22 @@
         <button class="btn-icon" type="button" data-close="info-modal" aria-label="Close">✕</button>
       </header>
 
-      <p class="info-version">Version <kbd id="info-version-kbd">v0.4.0</kbd></p>
+      <p class="info-version">Version <kbd id="info-version-kbd">v0.5.1</kbd></p>
       <p class="info-meta">A single-page harness for demoing Cognigy webchat. Group endpoints into environments with shared JS/CSS, then layer per-endpoint overrides on top.</p>
 
       <h3 class="info-subhead">Keyboard shortcuts</h3>
       <table class="kbd-table">
         <tbody>
           <tr><td><kbd>⌘</kbd><kbd>S</kbd></td><td>Save current scope (endpoint or env)</td></tr>
+          <tr><td><kbd>⌘</kbd><kbd>↵</kbd></td><td>Save from inside an editor</td></tr>
           <tr><td><kbd>⌘</kbd><kbd>B</kbd></td><td>Show / hide code panels</td></tr>
-          <tr><td><kbd>⌘</kbd><kbd>↵</kbd></td><td>Apply current editor (when focused)</td></tr>
           <tr><td><kbd>⌘</kbd><kbd>/</kbd></td><td>Open this dialog</td></tr>
           <tr><td><kbd>Esc</kbd></td><td>Close dialog</td></tr>
         </tbody>
       </table>
 
-      <h3 class="info-subhead">Editing scope</h3>
-      <p class="info-meta">The dock's <strong>Changes apply to</strong> toggle controls whether your edits affect just the current endpoint or every endpoint in the active environment. When the chat loads, env JS/CSS runs first, then endpoint JS/CSS runs after — endpoint styles override env via CSS specificity.</p>
+      <h3 class="info-subhead">Save behavior</h3>
+      <p class="info-meta">Save persists your changes and applies them to the live chat. If only CSS changed, the swap happens without reloading the chat (your conversation is preserved). If JS changed, the chat reloads to re-run scripts.</p>
 
       <footer class="modal-footer">
         <button class="btn btn-primary" type="button" data-close="info-modal">Got it</button>
@@ -1170,9 +1110,8 @@
 
   <script type="module">
 // =============================================================
-// Cognigy Demo Harness — single-file build (v0.4.0)
-// Data model: envs[].endpoints[]
-// JS/CSS cascade: env-level applied first, endpoint-level appended.
+// Cognigy Demo Harness — single-file build (v0.5.1)
+// Save = persist + smart-apply (CSS-only edits live-swap, JS edits reload).
 // =============================================================
 
 import { basicSetup } from "codemirror";
@@ -1182,7 +1121,7 @@ import { javascript } from "@codemirror/lang-javascript";
 import { css } from "@codemirror/lang-css";
 import { oneDark } from "@codemirror/theme-one-dark";
 
-const APP_VERSION = "v0.4.0";
+const APP_VERSION = "v0.5.1";
 
 /* ============================================================
  * Storage keys
@@ -1201,18 +1140,8 @@ const defaultUI = {
   jsFlex: 1.5,
   cssFlex: 1,
   dockVisible: true,
-  jsWrap: false,
-  cssWrap: false,
+  wrapLines: false,
   dockScope: "endpoint",
-};
-
-/* ============================================================
- * SVG icon strings (centralized so they're easy to swap)
- * ============================================================ */
-const ICONS = {
-  env:      `<svg viewBox="0 0 24 24" fill="currentColor" width="28" height="28" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7z"/></svg>`,
-  endpoint: `<svg viewBox="0 0 24 24" fill="currentColor" width="28" height="28" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>`,
-  select:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="28" height="28" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>`,
 };
 
 /* ============================================================
@@ -1232,8 +1161,16 @@ const state = {
  * Storage helpers
  * ============================================================ */
 function loadUI() {
-  try { return JSON.parse(localStorage.getItem(UI_KEY) || "{}"); }
-  catch { return {}; }
+  try {
+    const obj = JSON.parse(localStorage.getItem(UI_KEY) || "{}");
+    // Migration from v0.4 schema (separate jsWrap/cssWrap) → wrapLines
+    if (obj.wrapLines === undefined) {
+      obj.wrapLines = !!(obj.jsWrap || obj.cssWrap);
+    }
+    delete obj.jsWrap;
+    delete obj.cssWrap;
+    return obj;
+  } catch { return {}; }
 }
 function saveUI() {
   localStorage.setItem(UI_KEY, JSON.stringify(state.ui));
@@ -1511,10 +1448,11 @@ function makeEditor({ parent, lang, doc, onChange, target }) {
       basicSetup,
       lang,
       themeCompartment.of(effectiveTheme() === "dark" ? oneDark : []),
-      wrapCompartment.of(state.ui[target + "Wrap"] ? EditorView.lineWrapping : []),
+      wrapCompartment.of(state.ui.wrapLines ? EditorView.lineWrapping : []),
       keymap.of([{
+        // Cmd/Ctrl+Enter from inside an editor saves the current scope.
         key: "Mod-Enter",
-        run: () => { applyTarget(target); return true; },
+        run: () => { if (getCurrentScopeData() && isAnyDirty()) saveActiveScope(); return true; },
       }]),
       EditorView.updateListener.of((v) => {
         if (v.docChanged) onChange(v.state.doc.toString());
@@ -1541,10 +1479,8 @@ function initEditors() {
     onChange: () => onEditorChange("css"),
     target: "css",
   });
-  for (const target of ["js", "css"]) {
-    const btn = document.querySelector(`[data-action="wrap"][data-target="${target}"]`);
-    if (btn) btn.setAttribute("aria-pressed", String(!!state.ui[target + "Wrap"]));
-  }
+  // Reflect persisted wrap state on the single dock toggle.
+  document.getElementById("toggle-wrap").setAttribute("aria-pressed", String(!!state.ui.wrapLines));
 }
 function setEditorValue(target, value) {
   const view = state.editors[target];
@@ -1564,21 +1500,21 @@ function applyEditorTheme() {
     });
   }
 }
-function toggleWrap(target) {
-  const key = target + "Wrap";
-  state.ui[key] = !state.ui[key];
+function toggleWrap() {
+  state.ui.wrapLines = !state.ui.wrapLines;
   saveUI();
-  state.editors[target].dispatch({
-    effects: state.wrapCompartments[target].reconfigure(
-      state.ui[key] ? EditorView.lineWrapping : []
-    ),
-  });
-  const btn = document.querySelector(`[data-action="wrap"][data-target="${target}"]`);
-  if (btn) btn.setAttribute("aria-pressed", String(state.ui[key]));
+  for (const target of ["js", "css"]) {
+    state.editors[target].dispatch({
+      effects: state.wrapCompartments[target].reconfigure(
+        state.ui.wrapLines ? EditorView.lineWrapping : []
+      ),
+    });
+  }
+  document.getElementById("toggle-wrap").setAttribute("aria-pressed", String(state.ui.wrapLines));
 }
 
 /* ============================================================
- * Dirty tracking — current scope's saved data
+ * Dirty tracking
  * ============================================================ */
 function onEditorChange(target) {
   const data = getCurrentScopeData();
@@ -1601,23 +1537,11 @@ function isAnyDirty() {
 }
 
 /* ============================================================
- * Button + picker state refresh
+ * Button state refresh
  * ============================================================ */
 function refreshButtonStates() {
-  const hasEnv       = !!getActiveEnv();
   const hasScopeData = !!getCurrentScopeData();
-  const hasEndpoint  = !!getActiveEndpoint();
-
-  document.getElementById("btn-new").disabled    = !hasEnv;
-  document.getElementById("btn-save").disabled   = !hasScopeData || !isAnyDirty();
-  document.getElementById("btn-delete").disabled = !hasEndpoint;
-
-  for (const target of ["js", "css"]) {
-    const saveBtn  = document.querySelector(`[data-action="save"][data-target="${target}"]`);
-    const applyBtn = document.querySelector(`[data-action="apply"][data-target="${target}"]`);
-    if (saveBtn)  saveBtn.disabled  = !hasScopeData || !isSectionDirty(target);
-    if (applyBtn) applyBtn.disabled = !hasEndpoint;
-  }
+  document.getElementById("btn-save").disabled = !hasScopeData || !isAnyDirty();
 }
 
 /* ============================================================
@@ -1629,7 +1553,6 @@ function renderEnvPicker() {
   select.innerHTML = "";
 
   if (state.envs.length === 0) {
-    // Empty state: a single "+ New env" action acts as the CTA.
     const opt = document.createElement("option");
     opt.value = ""; opt.textContent = "— No environments —"; opt.disabled = true;
     select.appendChild(opt);
@@ -1655,10 +1578,6 @@ function renderEnvPicker() {
   newOpt.value = "__new_env"; newOpt.textContent = "+ New env…";
   select.appendChild(newOpt);
 
-  const manageOpt = document.createElement("option");
-  manageOpt.value = "__manage_envs"; manageOpt.textContent = "✎ Manage envs…";
-  select.appendChild(manageOpt);
-
   select.value = state.activeEnvId || "";
 }
 
@@ -1677,29 +1596,32 @@ function renderEndpointPicker() {
     select.appendChild(opt);
     return;
   }
-  if (env.endpoints.length === 0) {
-    wrap.dataset.disabled = "true";
-    wrap.dataset.empty    = "true";
-    select.disabled = true;
-    const opt = document.createElement("option");
-    opt.value = ""; opt.textContent = `— No endpoints in ${env.name} —`;
-    select.appendChild(opt);
-    return;
-  }
-
+  // Env exists — endpoint picker is always enabled now (so user can pick + New endpoint).
   wrap.dataset.disabled = "false";
-  wrap.dataset.empty    = "false";
+  wrap.dataset.empty    = env.endpoints.length === 0 ? "true" : "false";
   select.disabled = false;
 
-  const placeholder = document.createElement("option");
-  placeholder.value = ""; placeholder.textContent = "— Select endpoint —";
-  select.appendChild(placeholder);
-
-  for (const ep of env.endpoints) {
+  if (env.endpoints.length === 0) {
     const opt = document.createElement("option");
-    opt.value = ep.id; opt.textContent = ep.title;
+    opt.value = ""; opt.textContent = `— No endpoints in ${env.name} —`; opt.disabled = true;
     select.appendChild(opt);
+  } else {
+    const placeholder = document.createElement("option");
+    placeholder.value = ""; placeholder.textContent = "— Select endpoint —";
+    select.appendChild(placeholder);
+    for (const ep of env.endpoints) {
+      const opt = document.createElement("option");
+      opt.value = ep.id; opt.textContent = ep.title;
+      select.appendChild(opt);
+    }
+    const sep = document.createElement("option");
+    sep.disabled = true; sep.textContent = "──────────";
+    select.appendChild(sep);
   }
+  const newOpt = document.createElement("option");
+  newOpt.value = "__new_endpoint"; newOpt.textContent = "+ New endpoint…";
+  select.appendChild(newOpt);
+
   select.value = state.activeEndpointId || "";
 }
 
@@ -1709,8 +1631,14 @@ function renderPickers() {
 }
 
 /* ============================================================
- * Canvas state — covers all empty cases with a dynamic CTA
+ * Canvas state
  * ============================================================ */
+const ICONS = {
+  env:      `<svg viewBox="0 0 24 24" fill="currentColor" width="28" height="28" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7z"/></svg>`,
+  endpoint: `<svg viewBox="0 0 24 24" fill="currentColor" width="28" height="28" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>`,
+  select:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="28" height="28" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>`,
+};
+
 let currentEmptyAction = null;
 
 function setEmptyState({ icon, title, message, buttonText, buttonAction }) {
@@ -1751,7 +1679,6 @@ function renderCanvas() {
     return;
   }
   if (!env) {
-    // Defensive: envs exist but none active (shouldn't normally happen).
     empty.hidden = false; frame.hidden = true;
     setEmptyState({
       icon: ICONS.env,
@@ -1873,7 +1800,7 @@ async function setScope(scope) {
   state.ui.dockScope = scope;
   saveUI();
   document.getElementById("dock").dataset.scope = scope;
-  document.querySelectorAll(".pill-group .seg").forEach(el => {
+  document.querySelectorAll(".pill-group--scope .seg").forEach(el => {
     el.setAttribute("aria-pressed", el.dataset.scope === scope ? "true" : "false");
   });
   loadEditorsFromCurrentScope();
@@ -1882,11 +1809,16 @@ async function setScope(scope) {
 }
 
 /* ============================================================
- * Save / Apply / Delete
+ * Save (smart-apply: live CSS swap when only CSS dirty, else reload)
  * ============================================================ */
 function saveActiveScope() {
   const data = getCurrentScopeData();
   if (!data) return;
+
+  const jsDirty  = isSectionDirty("js");
+  const cssDirty = isSectionDirty("css");
+  if (!jsDirty && !cssDirty) return;
+
   data.customJs  = state.editors.js.state.doc.toString();
   data.customCss = state.editors.css.state.doc.toString();
   data.updatedAt = new Date().toISOString();
@@ -1897,47 +1829,25 @@ function saveActiveScope() {
   const label = getCurrentScope() === "env"
     ? `env "${data.name}"`
     : `endpoint "${data.title}"`;
-  showToast(`Saved ${label}.`, "info", 2200);
 
-  if (getActiveEndpoint()) reloadWithCurrentEditorValues();
-}
-
-async function deleteActiveEndpoint() {
-  const env = getActiveEnv();
-  const ep  = getActiveEndpoint();
-  if (!env || !ep) return;
-  const ok = await confirmDialog({
-    title: "Delete endpoint",
-    message: `Delete "${ep.title}"? This can't be undone.`,
-    okLabel: "Delete",
-  });
-  if (!ok) return;
-
-  env.endpoints = env.endpoints.filter(e => e.id !== ep.id);
-  state.activeEndpointId = env.endpoints[0]?.id || null;
-  persistEnvs();
-  saveActiveIds();
-  postSelectionRender();
-  showToast(`Deleted "${ep.title}".`, "info", 2200);
-}
-
-function applyTarget(target) {
-  if (!getActiveEndpoint()) return;
-  if (target === "css") {
-    liveApplyCss();
-    showToast("CSS applied.", "info", 1600);
+  if (getActiveEndpoint()) {
+    if (jsDirty) {
+      // JS changed — must reload to re-run.
+      reloadWithCurrentEditorValues();
+      showToast(`Saved ${label} — chat reloaded.`, "info", 2200);
+    } else if (cssDirty) {
+      // CSS-only — live swap, preserve conversation.
+      liveApplyCss();
+      showToast(`Saved ${label}.`, "info", 1800);
+    }
   } else {
-    reloadWithCurrentEditorValues();
-    showToast("JS applied — webchat reloaded.", "info", 2000);
+    // No endpoint loaded (e.g. editing env styles before adding endpoints).
+    showToast(`Saved ${label}.`, "info", 2000);
   }
 }
 
 /* ============================================================
  * New / Edit / Copy endpoint
- *
- * The new-endpoint-modal is shared between two modes via
- * dataset.mode = "new" | "edit". Edit mode tracks which
- * endpoint is being modified via editTargetEnvId / Id.
  * ============================================================ */
 let editTargetEnvId = null;
 let editTargetEndpointId = null;
@@ -2046,8 +1956,6 @@ function handleNewEndpointSubmit(e) {
     if (document.getElementById("manage-envs-modal").open) renderEnvsModal();
     renderPickers();
 
-    // If we just edited the currently-loaded endpoint and the URL changed,
-    // reload the iframe so the chat reflects the new endpoint.
     if (urlChanged &&
         state.activeEnvId === editTargetEnvId &&
         state.activeEndpointId === editTargetEndpointId) {
@@ -2074,7 +1982,7 @@ function handleNewEndpointSubmit(e) {
 }
 
 /* ============================================================
- * Confirm dialog
+ * Confirm + prompt dialogs
  * ============================================================ */
 function confirmDialog({ title, message, okLabel = "Confirm" }) {
   return new Promise((resolve) => {
@@ -2101,10 +2009,6 @@ function confirmDialog({ title, message, okLabel = "Confirm" }) {
     cancelBtn.focus();
   });
 }
-
-/* ============================================================
- * Prompt dialog
- * ============================================================ */
 function promptDialog({ title, label, placeholder = "", initialValue = "", okLabel = "OK" }) {
   return new Promise((resolve) => {
     const modal = document.getElementById("prompt-modal");
@@ -2115,7 +2019,6 @@ function promptDialog({ title, label, placeholder = "", initialValue = "", okLab
     const input = document.getElementById("prompt-input");
     input.value = initialValue;
     input.placeholder = placeholder;
-
     const cancelBtns = modal.querySelectorAll('[data-prompt-cancel]');
     const cleanup = (result) => {
       form.removeEventListener("submit", onSubmit);
@@ -2124,13 +2027,9 @@ function promptDialog({ title, label, placeholder = "", initialValue = "", okLab
       modal.close();
       resolve(result);
     };
-    const onSubmit = (e) => {
-      e.preventDefault();
-      cleanup(input.value.trim() || null);
-    };
+    const onSubmit = (e) => { e.preventDefault(); cleanup(input.value.trim() || null); };
     const onCancel = () => cleanup(null);
     const onClose  = () => resolve(null);
-
     form.addEventListener("submit", onSubmit);
     cancelBtns.forEach(b => b.addEventListener("click", onCancel));
     modal.addEventListener("close", onClose, { once: true });
@@ -2148,12 +2047,15 @@ function openInfoModal() {
 }
 
 /* ============================================================
- * Manage Envs modal
+ * Configuration modal (envs + preferences)
+ * manageModalView: { type: "env", envId } | { type: "appearance" } | { type: null }
  * ============================================================ */
-let manageModalSelectedEnvId = null;
+let manageModalView = { type: null };
 
-function openManageEnvsModal() {
-  manageModalSelectedEnvId = state.activeEnvId || state.envs[0]?.id || null;
+function openConfigurationModal() {
+  // Default selection: active env, else first env, else nothing (user can pick Preferences).
+  const envId = state.activeEnvId || state.envs[0]?.id;
+  manageModalView = envId ? { type: "env", envId } : { type: null };
   renderEnvsModal();
   document.getElementById("manage-envs-modal").showModal();
 }
@@ -2173,25 +2075,72 @@ function renderEnvsModal() {
       btn.type = "button";
       btn.className = "env-list-item";
       btn.dataset.envId = env.id;
-      if (env.id === manageModalSelectedEnvId) btn.classList.add("active");
+      if (manageModalView.type === "env" && env.id === manageModalView.envId) btn.classList.add("active");
       btn.innerHTML =
         `<span class="env-name-text">${escapeHtml(env.name)}</span>` +
         `<span class="env-count">${env.endpoints.length}</span>`;
       btn.addEventListener("click", () => {
-        manageModalSelectedEnvId = env.id;
+        manageModalView = { type: "env", envId: env.id };
         renderEnvsModal();
       });
       listEl.appendChild(btn);
     }
   }
-  renderEnvDetail();
+
+  // Preferences sidebar item active state
+  const prefBtn = document.querySelector('[data-pref="appearance"]');
+  if (prefBtn) prefBtn.classList.toggle("active", manageModalView.type === "appearance");
+
+  renderConfigDetail();
 }
 
-function renderEnvDetail() {
+function renderConfigDetail() {
   const detail = document.getElementById("env-detail");
-  const env = state.envs.find(e => e.id === manageModalSelectedEnvId);
-  if (!env) {
+
+  if (manageModalView.type === "appearance") {
+    renderAppearancePane(detail);
+    return;
+  }
+  if (manageModalView.type !== "env") {
     detail.innerHTML = '<div class="env-detail-empty">Select an environment, or create a new one.</div>';
+    return;
+  }
+  renderEnvDetail(detail);
+}
+
+function renderAppearancePane(detail) {
+  detail.innerHTML = `
+    <div class="appearance-pane env-detail-section">
+      <h2>Appearance</h2>
+      <p class="field-hint">Theme applies to the harness and the chat canvas. Saved per-browser.</p>
+      <div style="margin-top:6px;">
+        <div class="pill-group" role="group" aria-label="Theme">
+          <button class="seg" type="button" data-theme="dark">Dark</button>
+          <button class="seg" type="button" data-theme="light">Light</button>
+          <button class="seg" type="button" data-theme="system">System</button>
+        </div>
+      </div>
+    </div>
+  `;
+  // Reflect current theme
+  detail.querySelectorAll('[data-theme]').forEach(btn => {
+    btn.setAttribute("aria-pressed", btn.dataset.theme === state.ui.theme ? "true" : "false");
+    btn.addEventListener("click", () => {
+      state.ui.theme = btn.dataset.theme;
+      saveUI();
+      applyTheme();
+      // Update aria-pressed in the modal
+      detail.querySelectorAll('[data-theme]').forEach(b => {
+        b.setAttribute("aria-pressed", b.dataset.theme === state.ui.theme ? "true" : "false");
+      });
+    });
+  });
+}
+
+function renderEnvDetail(detail) {
+  const env = state.envs.find(e => e.id === manageModalView.envId);
+  if (!env) {
+    detail.innerHTML = '<div class="env-detail-empty">Environment not found.</div>';
     return;
   }
 
@@ -2205,8 +2154,8 @@ function renderEnvDetail() {
     <div class="env-detail-section">
       <h3 class="info-subhead">Endpoints (${env.endpoints.length})</h3>
       <ul class="endpoint-list" id="env-endpoints-list"></ul>
-      <button type="button" id="env-add-endpoint-btn" class="btn btn-secondary btn-sm">
-        <span aria-hidden="true">+</span><span>Add endpoint…</span>
+      <button type="button" id="env-add-endpoint-btn" class="btn btn-primary btn-sm" style="align-self:flex-start;">
+        <span aria-hidden="true">+</span><span>New endpoint</span>
       </button>
     </div>
     <div class="env-detail-section">
@@ -2220,7 +2169,6 @@ function renderEnvDetail() {
     </div>
   `;
 
-  // Name input — live update
   const nameInput = detail.querySelector(".env-name-input");
   nameInput.addEventListener("change", () => {
     env.name = nameInput.value.trim() || "Untitled";
@@ -2230,7 +2178,6 @@ function renderEnvDetail() {
     renderPickers();
   });
 
-  // Endpoint list
   const ul = detail.querySelector("#env-endpoints-list");
   if (env.endpoints.length === 0) {
     ul.innerHTML = '<li class="endpoint-empty">No endpoints yet — add one below.</li>';
@@ -2267,11 +2214,9 @@ function renderEnvDetail() {
       li.querySelector('[data-action="edit"]').addEventListener("click", () => {
         openEditEndpointModal(env.id, ep.id);
       });
-
       li.querySelector('[data-action="copy"]').addEventListener("click", () => {
         copyEndpoint(env.id, ep.id);
       });
-
       li.querySelector('[data-action="delete"]').addEventListener("click", async () => {
         const ok = await confirmDialog({
           title: "Delete endpoint",
@@ -2293,7 +2238,6 @@ function renderEnvDetail() {
     }
   }
 
-  // Add endpoint
   detail.querySelector("#env-add-endpoint-btn").addEventListener("click", async () => {
     if (env.id !== state.activeEnvId) {
       await selectEnv(env.id, { suppressEndpointAutoPick: true });
@@ -2302,7 +2246,6 @@ function renderEnvDetail() {
     openNewEndpointModal();
   });
 
-  // Delete env (no last-env guard — user can delete back to empty state if they want)
   detail.querySelector("#env-delete-btn").addEventListener("click", async () => {
     const lastEnvWarning = state.envs.length === 1
       ? ` This is your only environment.`
@@ -2319,7 +2262,9 @@ function renderEnvDetail() {
       state.activeEnvId      = state.envs[0]?.id || null;
       state.activeEndpointId = state.envs[0]?.endpoints[0]?.id || null;
     }
-    manageModalSelectedEnvId = state.activeEnvId;
+    manageModalView = state.activeEnvId
+      ? { type: "env", envId: state.activeEnvId }
+      : { type: null };
     persistEnvs();
     saveActiveIds();
     renderEnvsModal();
@@ -2347,14 +2292,13 @@ async function createNewEnv() {
   };
   state.envs.push(env);
   persistEnvs();
-  manageModalSelectedEnvId = env.id;
 
-  // If manage modal is open, just re-render. Otherwise activate the new env.
   if (document.getElementById("manage-envs-modal").open) {
+    manageModalView = { type: "env", envId: env.id };
     renderEnvsModal();
     renderPickers();
   } else {
-    state.activeEnvId      = env.id;
+    state.activeEnvId = env.id;
     state.activeEndpointId = null;
     saveActiveIds();
     postSelectionRender();
@@ -2372,7 +2316,7 @@ function applyDockState() {
   dock.dataset.hidden = state.ui.dockVisible ? "false" : "true";
   dock.dataset.scope  = state.ui.dockScope;
   document.getElementById("toggle-dock").setAttribute("aria-pressed", String(state.ui.dockVisible));
-  document.querySelectorAll(".pill-group .seg").forEach(el => {
+  document.querySelectorAll(".pill-group--scope .seg").forEach(el => {
     el.setAttribute("aria-pressed", el.dataset.scope === state.ui.dockScope ? "true" : "false");
   });
 }
@@ -2393,30 +2337,12 @@ function effectiveTheme() {
 }
 function applyTheme() {
   document.documentElement.dataset.theme = effectiveTheme();
-  const icon  = document.getElementById("theme-icon");
-  const label = document.getElementById("theme-label");
-  if (state.ui.theme === "dark")        { icon.textContent = "☾"; label.textContent = "Night"; }
-  else if (state.ui.theme === "light")  { icon.textContent = "☀"; label.textContent = "Day"; }
-  else                                  { icon.textContent = "◐"; label.textContent = "System"; }
   applyEditorTheme();
   pushThemeToIframe();
 }
-function cycleTheme() {
-  const order = ["dark", "light", "system"];
-  const i = order.indexOf(state.ui.theme);
-  state.ui.theme = order[(i + 1) % order.length];
-  saveUI();
-  applyTheme();
-}
 
 /* ============================================================
- * Dock resize
- *
- * While dragging, mask pointer events on the webchat iframe and
- * the CodeMirror editors. Otherwise the cursor crossing into the
- * iframe captures the mousemove stream (iframes have their own
- * document) and the drag silently breaks mid-motion. The editors
- * are masked defensively to prevent text-selection focus-stealing.
+ * Dock resize (with iframe + editor pointer-events mask)
  * ============================================================ */
 function setDragMask(on) {
   const iframe = document.getElementById("webchat-frame");
@@ -2424,7 +2350,6 @@ function setDragMask(on) {
   document.querySelectorAll(".cm-editor").forEach(el => {
     el.style.pointerEvents = on ? "none" : "";
   });
-  // Hint to the browser that we're in a drag — disables text selection.
   document.body.style.userSelect = on ? "none" : "";
 }
 
@@ -2522,51 +2447,51 @@ function wireEvents() {
     if (val === "__new_env") {
       e.target.value = state.activeEnvId || "";
       createNewEnv();
-    } else if (val === "__manage_envs") {
-      e.target.value = state.activeEnvId || "";
-      openManageEnvsModal();
     } else if (val) {
       selectEnv(val);
     }
   });
-  // Endpoint picker
+  // Endpoint picker (now supports + New endpoint)
   document.getElementById("endpoint-picker").addEventListener("change", (e) => {
-    selectEndpoint(e.target.value || null);
+    const val = e.target.value;
+    if (val === "__new_endpoint") {
+      e.target.value = state.activeEndpointId || "";
+      openNewEndpointModal();
+    } else {
+      selectEndpoint(val || null);
+    }
   });
   // Header buttons
-  document.getElementById("btn-new").addEventListener("click", openNewEndpointModal);
+  document.getElementById("btn-config").addEventListener("click", openConfigurationModal);
   document.getElementById("btn-save").addEventListener("click", saveActiveScope);
-  document.getElementById("btn-delete").addEventListener("click", deleteActiveEndpoint);
   document.getElementById("toggle-dock").addEventListener("click", toggleDock);
-  document.getElementById("toggle-theme").addEventListener("click", cycleTheme);
   document.getElementById("btn-info").addEventListener("click", openInfoModal);
 
-  // Empty-state action button (dynamic — uses currentEmptyAction)
+  // Empty-state action button (dynamic)
   document.getElementById("empty-action").addEventListener("click", () => {
     if (typeof currentEmptyAction === "function") currentEmptyAction();
   });
 
-  // Scope toggle
-  document.querySelectorAll(".pill-group .seg").forEach(btn => {
+  // Scope toggle (segmented)
+  document.querySelectorAll(".pill-group--scope .seg").forEach(btn => {
     btn.addEventListener("click", () => setScope(btn.dataset.scope));
   });
 
-  // Section footer actions
-  document.querySelectorAll("[data-action]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const action = btn.dataset.action;
-      const target = btn.dataset.target;
-      if (action === "apply") applyTarget(target);
-      else if (action === "save") saveActiveScope();
-      else if (action === "wrap") toggleWrap(target);
-    });
-  });
+  // Single Wrap toggle
+  document.getElementById("toggle-wrap").addEventListener("click", toggleWrap);
 
-  // New Endpoint modal
+  // New / Edit Endpoint modal
   document.getElementById("new-endpoint-form").addEventListener("submit", handleNewEndpointSubmit);
 
-  // Manage Envs modal: New env button
+  // Configuration sidebar: New env button + Preferences > Appearance
   document.getElementById("envs-new-btn").addEventListener("click", createNewEnv);
+  const prefBtn = document.querySelector('[data-pref="appearance"]');
+  if (prefBtn) {
+    prefBtn.addEventListener("click", () => {
+      manageModalView = { type: "appearance" };
+      renderEnvsModal();
+    });
+  }
 
   // Generic [data-close]
   document.querySelectorAll("[data-close]").forEach(btn => {
@@ -2581,7 +2506,7 @@ function wireEvents() {
     if (state.ui.theme === "system") applyTheme();
   });
 
-  // Keyboard shortcuts
+  // Keyboard shortcuts (global)
   window.addEventListener("keydown", (e) => {
     const meta = e.metaKey || e.ctrlKey;
     if (!meta) return;

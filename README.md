@@ -1,6 +1,6 @@
 # Cognigy Demo Harness
 
-A single-page, zero-dependency harness for demoing [Cognigy Webchat](https://github.com/Cognigy/Webchat). Save endpoint embed snippets, group them into environments with shared JS/CSS, and switch between them instantly. Tweak per-demo JavaScript and CSS in built-in editors and apply changes live.
+A single-page, zero-dependency harness for demoing [Cognigy Webchat](https://github.com/Cognigy/Webchat). Save endpoint embed snippets, group them into environments with shared JS/CSS, and switch between them instantly. Tweak per-demo JavaScript and CSS in built-in editors — Save applies your changes live (CSS swaps without losing the chat conversation; JS reloads the chat to re-run).
 
 Built for the moments when you're about to demo a chatbot and you'd rather pick "Bank of Westlake — Production" from a dropdown than dig through Notion for the embed code again.
 
@@ -41,13 +41,13 @@ Push the repo, enable Pages under **Settings → Pages → Source: Deploy from a
 
 - **Endpoint configs** — paste a Cognigy embed snippet once, give it a title, switch between them via a dropdown.
 - **Environments** — group endpoints under named envs. Each env carries its own JS/CSS that applies to every endpoint inside it, so brand-level styling lives in one place and per-demo overrides layer on top.
-- **CodeMirror 6 editors** for JS and CSS, with syntax highlighting, line wrap toggle, and `Cmd/Ctrl + Enter` to apply.
-- **Live CSS apply** — CSS changes inject into the running chat without a reload, so you don't lose the current conversation.
-- **JS apply** — re-runs JS by reloading the chat iframe (the only way to cleanly re-apply JS).
-- **Dark / light / system theme** — the entire app *and* the chat canvas follow the theme.
-- **Keyboard shortcuts** for save, panel toggle, apply, and help.
-- **localStorage persistence** — endpoints, env config, theme, panel sizes, line-wrap state all survive a refresh.
+- **CodeMirror 6 editors** for JS and CSS, with syntax highlighting and a shared line-wrap toggle.
+- **Smart Save** — `Cmd/Ctrl + S` (or the header Save button) persists your edits *and* pushes them to the live chat. CSS-only changes swap without a reload so the conversation is preserved; JS changes reload the chat to re-run.
+- **Dark / light / system theme** — the entire app *and* the chat canvas follow the theme. Theme picker lives in the Configuration panel.
+- **Configuration panel** — one place to manage environments, endpoints, and preferences.
 - **Copy & edit endpoints** — duplicate any saved endpoint (with its JS/CSS) or edit its title and embed snippet after the fact.
+- **Keyboard shortcuts** for save, panel toggle, and help.
+- **localStorage persistence** — endpoints, env config, theme, panel sizes, line-wrap state all survive a refresh.
 - **Single file**, no build tooling, no `node_modules`, ~95KB.
 
 ---
@@ -59,7 +59,7 @@ Push the repo, enable Pages under **Settings → Pages → Source: Deploy from a
 A fresh install opens to an empty state — there are no environments yet, and you need at least one before you can add endpoints.
 
 1. **Create an environment.** Click the **New environment** button on the empty-state card (or pick **+ New env…** from the env dropdown in the header). Give it a name like `Production`, `Staging`, or `Demo accounts`.
-2. **Add an endpoint.** Click **+ New** in the header. Paste the full Cognigy embed snippet (both `<script>` tags) and give it a title:
+2. **Add an endpoint.** Pick **+ New endpoint…** from the endpoint dropdown in the header. Paste the full Cognigy embed snippet (both `<script>` tags) and give it a title:
    ```html
    <script src="https://github.com/Cognigy/Webchat/releases/latest/download/webchat.js"></script>
    <script>
@@ -68,16 +68,15 @@ A fresh install opens to an empty state — there are no environments yet, and y
    ```
    The endpoint URL is extracted automatically. The chat loads in the canvas with the bubble in the bottom-right.
 
-The header shows the hierarchy: env (parent, accent-tinted) **›** endpoint (child). Pick env first, then endpoint — and the endpoint picker stays disabled until an env is selected.
+The header shows the hierarchy: env (parent, accent-tinted) **›** endpoint (child). Pick env first, then endpoint — both pickers include `+ New …` actions inline.
 
-### Adding per-endpoint JS/CSS
+### Editing JS/CSS for an endpoint
 
 1. With an endpoint loaded, leave the **Changes apply to** toggle (top of the dock) set to **This endpoint**.
 2. Type into the JS or CSS editor on the left.
-3. Click **Apply** (or hit `Cmd/Ctrl + Enter`) to inject the change into the live chat. CSS swaps without a reload; JS re-runs by reloading the iframe.
-4. Click **Save** (or `Cmd/Ctrl + S`) to persist the changes against that endpoint.
+3. Click **Save** in the header (or hit `Cmd/Ctrl + S` — or `Cmd/Ctrl + Enter` from inside an editor). Your edits persist *and* go live in the chat. CSS-only changes swap without reloading the chat (your conversation stays). JS changes trigger a chat reload so the new code runs.
 
-### Adding env-level JS/CSS
+### Editing env-level JS/CSS
 
 Env-level styles share across every endpoint in the env — useful for brand colors, fonts, or shared event handlers.
 
@@ -87,15 +86,16 @@ Env-level styles share across every endpoint in the env — useful for brand col
 
 When the chat loads, the order is: env CSS, then endpoint CSS; env JS runs, then endpoint JS runs.
 
-### Managing environments and endpoints
+### Configuration panel
 
-Pick **✎ Manage envs…** at the bottom of the env dropdown to open the management modal. From there:
+Click **Configuration** in the header to open the panel. The sidebar groups environments at the top and a **Preferences** section at the bottom:
 
-- Rename envs inline (click the name and edit)
-- Edit endpoint configurations — click the **pencil icon** next to any endpoint to change its title or embed snippet
-- Duplicate endpoints — click the **copy icon** to clone an endpoint (with its JS/CSS) into the same env
-- Add or delete endpoints in any env
-- Delete environments — including the last one (you'll return to the empty state)
+- **Environments** — select any env to:
+  - Rename it inline (live-saves on blur)
+  - Manage its endpoints: click the **pencil** to edit title/embed snippet, the **copy icon** to duplicate, or **✕** to delete
+  - Hit **+ New endpoint** to add a fresh one to this env
+  - Delete the whole env (Danger zone — including the last one, which returns you to the empty state)
+- **Preferences → Appearance** — set the theme (Dark / Light / System). Applies to the harness and the chat canvas in lockstep.
 
 ---
 
@@ -104,8 +104,8 @@ Pick **✎ Manage envs…** at the bottom of the env dropdown to open the manage
 | Shortcut | Action |
 |---|---|
 | `Cmd/Ctrl + S` | Save current scope (endpoint or env, whichever is active) |
+| `Cmd/Ctrl + Enter` | Save from inside an editor |
 | `Cmd/Ctrl + B` | Show / hide the code dock |
-| `Cmd/Ctrl + Enter` | Apply current editor (when focused) |
 | `Cmd/Ctrl + /` | Open the help dialog |
 | `Esc` | Close the active dialog |
 
@@ -159,7 +159,9 @@ The iframe template uses `<\/script>` escape sequences inside the JS string lite
 
 ## Project status
 
-- **v0.4.0** — current. Copy + edit endpoint flows, scope-toggle copy clarified ("Changes apply to: This endpoint / Whole env"), drag/resize fix for the dock when the cursor crosses the iframe.
+- **v0.5.1** — current. Removed the header Delete button — endpoints are now only deleted from within the Configuration panel (via the ✕ icon on each endpoint row), making the header lighter.
+- **v0.5.0** — UI consolidation: single Save button (Apply removed; Save smart-applies CSS without reload), `+ New endpoint…` inline in the endpoint picker, single shared Wrap toggle, header **Configuration** button replaces the buried "Manage envs" link, theme picker moved into Configuration → Preferences → Appearance.
+- **v0.4.0** — copy + edit endpoint flows, scope-toggle copy clarified, drag/resize fix for the dock when the cursor crosses the iframe.
 - **v0.3.0** — reworked top bar with hierarchical env › endpoint pickers, no auto-default env, amplified scope toggle, info-glyph button.
 - **v0.2.0** — environments + endpoints, cascade, scope toggle, manage-envs modal.
 - **v0.1.0** — flat config list (auto-migrated forward).
