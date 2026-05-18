@@ -159,7 +159,8 @@ The iframe template uses `<\/script>` escape sequences inside the JS string lite
 
 ## Project status
 
-- **v0.5.1** — current. Removed the header Delete button — endpoints are now only deleted from within the Configuration panel (via the ✕ icon on each endpoint row), making the header lighter.
+- **v0.5.2** — current. Added a top border to the CSS section header so the split between the JS editor and the CSS panel reads cleanly.
+- **v0.5.1** — removed the header Delete button — endpoints are now only deleted from within the Configuration panel (via the ✕ icon on each endpoint row), making the header lighter.
 - **v0.5.0** — UI consolidation: single Save button (Apply removed; Save smart-applies CSS without reload), `+ New endpoint…` inline in the endpoint picker, single shared Wrap toggle, header **Configuration** button replaces the buried "Manage envs" link, theme picker moved into Configuration → Preferences → Appearance.
 - **v0.4.0** — copy + edit endpoint flows, scope-toggle copy clarified, drag/resize fix for the dock when the cursor crosses the iframe.
 - **v0.3.0** — reworked top bar with hierarchical env › endpoint pickers, no auto-default env, amplified scope toggle, info-glyph button.

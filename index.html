@@ -418,6 +418,12 @@
       border-bottom: 1px solid var(--border);
       background: var(--bg-1);
     }
+    /* The CSS section sits below the JS editor (no bottom border) with the
+     * resize divider between. A top border on its header gives the split
+     * a clear edge so the second section feels grounded. */
+    #section-css > .section-header {
+      border-top: 1px solid var(--border);
+    }
     .status-dot {
       flex-shrink: 0;
       width: 7px; height: 7px;
@@ -1083,7 +1089,7 @@
         <button class="btn-icon" type="button" data-close="info-modal" aria-label="Close">✕</button>
       </header>
 
-      <p class="info-version">Version <kbd id="info-version-kbd">v0.5.1</kbd></p>
+      <p class="info-version">Version <kbd id="info-version-kbd">v0.5.2</kbd></p>
       <p class="info-meta">A single-page harness for demoing Cognigy webchat. Group endpoints into environments with shared JS/CSS, then layer per-endpoint overrides on top.</p>
 
       <h3 class="info-subhead">Keyboard shortcuts</h3>
@@ -1110,7 +1116,7 @@
 
   <script type="module">
 // =============================================================
-// Cognigy Demo Harness — single-file build (v0.5.1)
+// Cognigy Demo Harness — single-file build (v0.5.2)
 // Save = persist + smart-apply (CSS-only edits live-swap, JS edits reload).
 // =============================================================
 
@@ -1121,7 +1127,7 @@ import { javascript } from "@codemirror/lang-javascript";
 import { css } from "@codemirror/lang-css";
 import { oneDark } from "@codemirror/theme-one-dark";
 
-const APP_VERSION = "v0.5.1";
+const APP_VERSION = "v0.5.2";
 
 /* ============================================================
  * Storage keys
