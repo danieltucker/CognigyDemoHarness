@@ -37,6 +37,26 @@
   }
   </script>
 
+  <!--
+    Synchronous theme bootstrap. Runs before first paint to avoid a
+    Flash of Wrong Theme on initial load. Mirrors the resolution
+    logic in effectiveTheme() / loadUI() so whatever the app would
+    eventually choose in init() is what the browser paints first.
+  -->
+  <script>
+    (function () {
+      try {
+        var ui = JSON.parse(localStorage.getItem("cognigy-demo-ui") || "{}");
+        var theme = ui.theme || "dark";
+        if (theme === "system") {
+          theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        if (theme !== "dark" && theme !== "light") theme = "dark";
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    })();
+  </script>
+
   <style>
     /* === Theme tokens ============================================ */
     :root,
@@ -1089,7 +1109,7 @@
         <button class="btn-icon" type="button" data-close="info-modal" aria-label="Close">✕</button>
       </header>
 
-      <p class="info-version">Version <kbd id="info-version-kbd">v0.5.2</kbd></p>
+      <p class="info-version">Version <kbd id="info-version-kbd">v0.5.3</kbd></p>
       <p class="info-meta">A single-page harness for demoing Cognigy webchat. Group endpoints into environments with shared JS/CSS, then layer per-endpoint overrides on top.</p>
 
       <h3 class="info-subhead">Keyboard shortcuts</h3>
@@ -1116,7 +1136,7 @@
 
   <script type="module">
 // =============================================================
-// Cognigy Demo Harness — single-file build (v0.5.2)
+// Cognigy Demo Harness — single-file build (v0.5.3)
 // Save = persist + smart-apply (CSS-only edits live-swap, JS edits reload).
 // =============================================================
 
@@ -1127,7 +1147,7 @@ import { javascript } from "@codemirror/lang-javascript";
 import { css } from "@codemirror/lang-css";
 import { oneDark } from "@codemirror/theme-one-dark";
 
-const APP_VERSION = "v0.5.2";
+const APP_VERSION = "v0.5.3";
 
 /* ============================================================
  * Storage keys
@@ -1358,7 +1378,11 @@ let iframeReady = false;
 function setIframeSrc() {
   const frame = document.getElementById("webchat-frame");
   iframeReady = false;
-  frame.srcdoc = IFRAME_TEMPLATE;
+  // Interpolate the current theme so the iframe paints with the
+  // right palette from the very first frame — otherwise the
+  // hardcoded data-theme="dark" in the template causes a brief
+  // flash before the parent's init postMessage arrives.
+  frame.srcdoc = IFRAME_TEMPLATE.replace('data-theme="dark"', `data-theme="${effectiveTheme()}"`);
 }
 
 function buildIframePayload(useCurrentEditors) {
